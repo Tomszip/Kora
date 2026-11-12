@@ -4,11 +4,11 @@ const bcrypt = require('bcryptjs');
 const ErrorHttp = require('../utils/ErrorHttp');
 const { firmarToken } = require('../utils/token');
 const { Usuario } = require('../models');
+const { texto, esEmail } = require('../utils/validacion');
 
 // Costo de bcrypt: cada +1 duplica el tiempo de calcular el hash. 10 tarda unos milisegundos en
 // un login normal, pero hace carísimo probar millones de contraseñas si alguien roba la base.
 const COSTO_HASH = 10;
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Lo que el frontend necesita saber del usuario. Se arma a mano para no mandar nunca de más.
 function usuarioPublico(usuario) {
@@ -20,12 +20,6 @@ function usuarioPublico(usuario) {
     estado: usuario.estado,
     temaPreferidoId: usuario.temaPreferidoId,
   };
-}
-
-// Los datos del cuerpo pueden venir con cualquier tipo (un número, un objeto, nada): se convierten
-// a texto antes de validarlos para que .trim() o .length nunca rompan.
-function texto(valor) {
-  return typeof valor === 'string' ? valor.trim() : '';
 }
 
 // POST /api/auth/login
@@ -70,7 +64,7 @@ async function registro(req, res) {
   if (nombre.length > 100) {
     throw new ErrorHttp(400, 'El nombre puede tener como máximo 100 caracteres.');
   }
-  if (email.length > 150 || !REGEX_EMAIL.test(email)) {
+  if (email.length > 150 || !esEmail(email)) {
     throw new ErrorHttp(400, 'El email no es válido.');
   }
   // bcrypt solo usa los primeros 72 bytes: más largo daría una falsa sensación de seguridad.

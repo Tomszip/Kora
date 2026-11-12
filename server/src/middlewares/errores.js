@@ -19,6 +19,16 @@ function manejarErrores(error, req, res, next) {
     return res.status(400).json({ mensaje: 'El cuerpo del pedido no es un JSON válido.' });
   }
 
+  // Las validaciones de los modelos (por ejemplo isEmail) son la segunda barrera: si algo pasó la
+  // del middleware pero no la del modelo, es un dato inválido del cliente, no una falla nuestra.
+  if (error.name === 'SequelizeValidationError') {
+    return res.status(400).json({ mensaje: 'Algún dato no tiene un formato válido.' });
+  }
+  // Un índice único de la base rechazó un duplicado (por ejemplo, dos categorías con el mismo nombre).
+  if (error.name === 'SequelizeUniqueConstraintError') {
+    return res.status(409).json({ mensaje: 'Ya existe un registro con esos datos.' });
+  }
+
   // Cualquier otro error es una falla nuestra. El detalle va a la consola del servidor y al
   // cliente solo un mensaje genérico: un stack trace le muestra a un atacante rutas, versiones y
   // consultas (lo mismo que se evitó en PW1 con el try/catch de la conexión).
