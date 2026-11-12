@@ -1,0 +1,26 @@
+{
+  "name": "kora-server",
+  "version": "1.0.0",
+  "description": "API REST de Kora (Express + Sequelize + JWT). Trabajo final de Programación Web 2.",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "preparar-base": "node scripts/preparar-base.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Lucero, Ignacio Tomás — Acosta, Sofía",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6",
+    "sequelize": "^6.37.8"
+  }
+}

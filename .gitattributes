@@ -1,0 +1,2 @@
+# Guardar siempre con fin de línea LF, sin importar el sistema de quien clone el repositorio.
+* text=auto eol=lf

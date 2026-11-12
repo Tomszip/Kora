@@ -1,0 +1,18 @@
+# Dependencias: se reinstalan con "npm install" (la consigna pide excluirlas de la entrega).
+node_modules/
+
+# Credenciales y secreto del JWT de cada instalación. Se versiona .env.example, nunca el .env real.
+.env
+
+# Archivos que suben los usuarios: son datos, no código.
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Salida de compilación del frontend.
+client/dist/
+
+# Ruido del sistema y de los editores.
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
