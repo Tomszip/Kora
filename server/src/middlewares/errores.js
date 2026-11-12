@@ -19,6 +19,16 @@ function manejarErrores(error, req, res, next) {
     return res.status(400).json({ mensaje: 'El cuerpo del pedido no es un JSON válido.' });
   }
 
+  // Errores de multer al leer un formulario con archivo.
+  if (error.name === 'MulterError') {
+    const mensajes = {
+      LIMIT_FILE_SIZE: 'El archivo supera el tamaño máximo permitido (10 MB).',
+      LIMIT_FILE_COUNT: 'Solo se puede adjuntar un archivo.',
+      LIMIT_UNEXPECTED_FILE: 'El archivo tiene que enviarse en el campo "archivo".',
+    };
+    return res.status(400).json({ mensaje: mensajes[error.code] || 'El formulario enviado no es válido.' });
+  }
+
   // Las validaciones de los modelos (por ejemplo isEmail) son la segunda barrera: si algo pasó la
   // del middleware pero no la del modelo, es un dato inválido del cliente, no una falla nuestra.
   if (error.name === 'SequelizeValidationError') {
