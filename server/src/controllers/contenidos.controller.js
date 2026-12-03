@@ -222,8 +222,18 @@ async function descargarArchivo(req, res) {
 }
 
 // GET /api/contenidos/todos — moderación (solo admin): todo, de todos, incluidos los ocultos.
+// GET /api/contenidos/todos?usuarioId=7 — solo las publicaciones de ese usuario (desde el ABM).
 async function listarTodos(req, res) {
+  const where = {};
+  if (req.query.usuarioId !== undefined) {
+    const usuarioId = Number(req.query.usuarioId);
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+      throw new ErrorHttp(400, 'El usuarioId no es válido.');
+    }
+    where.usuarioId = usuarioId;
+  }
   const contenidos = await Contenido.findAll({
+    where,
     include: [INCLUIR_CATEGORIA, INCLUIR_AUTOR],
     order: ORDEN_RECIENTES,
   });

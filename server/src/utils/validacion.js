@@ -26,3 +26,29 @@ function hoyEnArgentina() {
 }
 
 module.exports = { texto, textoOpcional, esEmail, hoyEnArgentina };
+
+// --- Datos de una cuenta -----------------------------------------------------------------------
+// Las usan el registro público y el ABM del admin: así las reglas son las mismas en los dos
+// lados y no se puede crear desde el panel un usuario que el registro rechazaría.
+const ErrorHttp = require('./ErrorHttp');
+
+// Los largos máximos son los de las columnas: mejor un mensaje claro que un error de la base.
+function validarNombre(nombre) {
+  if (!nombre) throw new ErrorHttp(400, 'El nombre es obligatorio.');
+  if (nombre.length > 100) throw new ErrorHttp(400, 'El nombre puede tener como máximo 100 caracteres.');
+}
+
+function validarEmail(email) {
+  if (!email || email.length > 150 || !esEmail(email)) throw new ErrorHttp(400, 'El email no es válido.');
+}
+
+// bcrypt solo usa los primeros 72 bytes: más largo daría una falsa sensación de seguridad.
+function validarContrasena(contrasena) {
+  if (typeof contrasena !== 'string' || contrasena.length < 6 || contrasena.length > 72) {
+    throw new ErrorHttp(400, 'La contraseña debe tener entre 6 y 72 caracteres.');
+  }
+}
+
+module.exports.validarNombre = validarNombre;
+module.exports.validarEmail = validarEmail;
+module.exports.validarContrasena = validarContrasena;

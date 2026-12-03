@@ -1,14 +1,10 @@
 // Controlador de autenticación: la lógica de cada ruta de /api/auth. Recibe el pedido ya filtrado
 // por los middlewares, valida los datos, habla con los modelos y arma la respuesta.
-const bcrypt = require('bcryptjs');
 const ErrorHttp = require('../utils/ErrorHttp');
 const { firmarToken } = require('../utils/token');
+const { hashear, coincide } = require('../utils/contrasena');
 const { Usuario } = require('../models');
-const { texto, esEmail } = require('../utils/validacion');
-
-// Costo de bcrypt: cada +1 duplica el tiempo de calcular el hash. 10 tarda unos milisegundos en
-// un login normal, pero hace carísimo probar millones de contraseñas si alguien roba la base.
-const COSTO_HASH = 10;
+const { texto, validarNombre, validarEmail, validarContrasena } = require('../utils/validacion');
 
 // Lo que el frontend necesita saber del usuario. Se arma a mano para no mandar nunca de más.
 function usuarioPublico(usuario) {
@@ -37,8 +33,8 @@ async function login(req, res) {
 
   // Mismo mensaje si el email no existe o si la clave está mal: así no se puede averiguar qué
   // emails están registrados probando en el login.
-  const coincide = usuario && (await bcrypt.compare(contrasena, usuario.contrasena));
-  if (!coincide) {
+  const esCorrecta = usuario && (await coincide(contrasena, usuario.contrasena));
+  if (!esCorrecta) {
     throw new ErrorHttp(401, 'Email o contraseña incorrectos.');
   }
 
@@ -60,24 +56,17 @@ async function registro(req, res) {
   if (!nombre || !email || !contrasena) {
     throw new ErrorHttp(400, 'Completá todos los campos.');
   }
-  // Los largos máximos son los de las columnas: mejor un mensaje claro que un error de la base.
-  if (nombre.length > 100) {
-    throw new ErrorHttp(400, 'El nombre puede tener como máximo 100 caracteres.');
-  }
-  if (email.length > 150 || !esEmail(email)) {
-    throw new ErrorHttp(400, 'El email no es válido.');
-  }
-  // bcrypt solo usa los primeros 72 bytes: más largo daría una falsa sensación de seguridad.
-  if (contrasena.length < 6 || contrasena.length > 72) {
-    throw new ErrorHttp(400, 'La contraseña debe tener entre 6 y 72 caracteres.');
-  }
+  // Las mismas reglas que usa el ABM del admin (utils/validacion.js).
+  validarNombre(nombre);
+  validarEmail(email);
+  validarContrasena(contrasena);
 
   const existente = await Usuario.findOne({ where: { email } });
   if (existente) {
     throw new ErrorHttp(409, 'Ese email ya está registrado.');
   }
 
-  const hash = await bcrypt.hash(contrasena, COSTO_HASH);
+  const hash = await hashear(contrasena);
   // El rol no se toma del cuerpo del pedido: alguien podría mandar "rol": "admin". Todo registro
   // público crea un usuario común; los admins los crea otro admin o el instalador.
   const usuario = await Usuario.create({ nombre, email, contrasena: hash, ultimoAcceso: new Date() });
