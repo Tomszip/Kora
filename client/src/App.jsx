@@ -14,6 +14,8 @@ import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import SitioNoDisponible from './paginas/SitioNoDisponible';
 import EnConstruccion from './paginas/EnConstruccion';
+import Dashboard from './paginas/Dashboard';
+import Clientes from './paginas/Clientes';
 
 export default function App() {
   const dispatch = useDispatch();
@@ -46,9 +48,9 @@ export default function App() {
           barra, y la página hija aparece en el <Outlet /> de cada uno. */}
       <Route element={<RutaProtegida />}>
         <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<EnConstruccion titulo="Dashboard" />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/conversaciones" element={<EnConstruccion titulo="Conversaciones" />} />
-          <Route path="/clientes" element={<EnConstruccion titulo="Clientes" />} />
+          <Route path="/clientes" element={<Clientes />} />
           <Route path="/contenidos" element={<EnConstruccion titulo="Mis contenidos" />} />
           <Route path="/configuracion" element={<EnConstruccion titulo="Configuración" />} />
 

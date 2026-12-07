@@ -14,3 +14,23 @@
   justify-content: center;
   background: var(--bg);
 }
+
+/* Etiquetas de estado de los clientes (en Angular eran estilos propios de la página Clientes).
+   Los colores salen de las variables del tema activo, así cambian solos con el tema. */
+.badge-activo,
+.badge-nuevo,
+.badge-pendiente,
+.badge-inactivo {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-activo    { background: color-mix(in srgb, var(--ok) 12%, var(--surface));   color: var(--ok); }
+.badge-nuevo     { background: var(--accentSoft); color: var(--accentDeep); }
+.badge-pendiente { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); color: var(--warn); }
+.badge-inactivo  { background: var(--surface2); color: var(--ink4); }
