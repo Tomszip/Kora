@@ -17,6 +17,7 @@ import EnConstruccion from './paginas/EnConstruccion';
 import Dashboard from './paginas/Dashboard';
 import Clientes from './paginas/Clientes';
 import Conversaciones from './paginas/Conversaciones';
+import Contenidos from './paginas/Contenidos';
 
 export default function App() {
   const dispatch = useDispatch();
@@ -52,7 +53,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/conversaciones" element={<Conversaciones />} />
           <Route path="/clientes" element={<Clientes />} />
-          <Route path="/contenidos" element={<EnConstruccion titulo="Mis contenidos" />} />
+          <Route path="/contenidos" element={<Contenidos />} />
           <Route path="/configuracion" element={<EnConstruccion titulo="Configuración" />} />
 
           <Route element={<RutaProtegida soloAdmin />}>

@@ -11,7 +11,7 @@ import { iniciales } from '../utils/formato';
 const TIPOS = {
   cliente: { etiqueta: 'Cliente', icono: 'bi-people', ruta: '/clientes' },
   contenido: { etiqueta: 'Contenido', icono: 'bi-folder2-open', ruta: '/contenidos' },
-  compartido: { etiqueta: 'Compartido', icono: 'bi-inbox', ruta: '/contenidos' },
+  compartido: { etiqueta: 'Compartido', icono: 'bi-inbox', ruta: '/contenidos?vista=compartidos' },
   usuario: { etiqueta: 'Usuario', icono: 'bi-person-gear', ruta: '/usuarios' },
 };
 
@@ -154,7 +154,7 @@ export default function Navbar() {
       <div className="d-flex align-items-center gap-2 flex-shrink-0">
         <button
           className="btn btn-light position-relative px-2"
-          onClick={() => navegar('/contenidos')}
+          onClick={() => navegar('/contenidos?vista=compartidos')}
           title={noLeidos > 0 ? `${noLeidos} contenido(s) compartido(s) sin leer` : 'Sin contenidos nuevos'}
           aria-label="Contenidos compartidos sin leer"
         >
