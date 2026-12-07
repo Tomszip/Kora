@@ -131,9 +131,27 @@ async function pedirDatosDeConexion(previos) {
       console.log('  ✓ Conexión correcta.');
       return { host, puertoDb, usuario, clave, nombre };
     } catch (error) {
-      console.log(`  ✗ No se pudo conectar: ${error.message}`);
-      console.log('    ¿Está encendido MySQL en el panel de XAMPP? Probá de nuevo.');
+      console.log(`  ✗ No se pudo conectar: ${describirErrorDeConexion(error)}`);
+      console.log('    Probá de nuevo.');
     }
+  }
+}
+
+// Traduce los errores de conexión más comunes. Ojo: cuando "localhost" falla por IPv6 (::1) y por
+// IPv4 (127.0.0.1), Node junta los dos en un AggregateError cuyo message viene VACÍO; el dato útil
+// está en error.code. Por eso no alcanza con mostrar error.message.
+function describirErrorDeConexion(error) {
+  switch (error.code) {
+    case 'ECONNREFUSED':
+      return 'MySQL no está escuchando en ese servidor y puerto. ¿Lo encendiste en el panel de XAMPP?';
+    case 'ENOTFOUND':
+      return 'no existe un servidor con ese nombre.';
+    case 'ETIMEDOUT':
+      return 'el servidor no respondió a tiempo.';
+    case 'ER_ACCESS_DENIED_ERROR':
+      return 'usuario o clave incorrectos.';
+    default:
+      return error.message || error.code || 'error desconocido.';
   }
 }
 

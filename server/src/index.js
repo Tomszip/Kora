@@ -9,7 +9,8 @@ async function iniciar() {
     await sequelize.authenticate();
   } catch (error) {
     console.error('No se pudo conectar a la base de datos. ¿Está encendido MySQL en el XAMPP?');
-    console.error(error.message);
+    // Si "localhost" falla por IPv6 y por IPv4, el message llega vacío: el código queda en parent.
+    console.error(error.message || error.parent?.code || error.name);
     process.exit(1);
   }
 
