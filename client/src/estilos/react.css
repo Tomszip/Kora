@@ -34,3 +34,31 @@
 .badge-nuevo     { background: var(--accentSoft); color: var(--accentDeep); }
 .badge-pendiente { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); color: var(--warn); }
 .badge-inactivo  { background: var(--surface2); color: var(--ink4); }
+
+/* Etiquetas de estado de las conversaciones. "nuevo" reutiliza .badge-nuevo de los clientes. */
+.badge-en-curso,
+.badge-cerrado {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-en-curso { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); color: var(--warn); }
+.badge-cerrado  { background: var(--surface2); color: var(--ink4); }
+
+/* Alto de las columnas de Conversaciones (igual que en PW1). En escritorio ancho las tres columnas
+   ocupan la ventana y cada una scrollea por dentro; entre 992 y 1199 px la info del cliente baja;
+   en celular todo se apila y el chat conserva un alto usable. */
+.conv-alto { height: calc(100vh - 190px); min-height: 460px; }
+@media (min-width: 1200px) {
+  .conv-info { height: calc(100vh - 190px); min-height: 460px; }
+}
+@media (max-width: 991.98px) {
+  .conv-alto { height: auto; min-height: 0; }
+  .conv-alto.conv-chat { height: 70vh; }
+}
+.overflow-y-auto { overflow-y: auto; }

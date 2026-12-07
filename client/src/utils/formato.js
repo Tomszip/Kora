@@ -44,7 +44,7 @@ export function formatearFechaCorta(fecha) {
 
 // Fecha con hora (ISO que manda la API) → "5 mar 2026, 14:30" en hora argentina.
 const fechaHora = new Intl.DateTimeFormat('es-AR', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   timeZone: 'America/Argentina/Buenos_Aires',
 });
 export function formatearFechaHora(fecha) {
@@ -72,4 +72,26 @@ export function formatearTamanio(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+// Hora estilo app de mensajes: "14:05" si es de hoy, "ayer", o "03/12/2026" si es más vieja.
+// Se compara el día en hora argentina (en-CA da AAAA-MM-DD, fácil de comparar como texto).
+const diaArgentina = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+const soloHora = new Intl.DateTimeFormat('es-AR', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Argentina/Buenos_Aires',
+});
+export function horaDeChat(fecha) {
+  if (!fecha) return '';
+  const d = new Date(fecha);
+  const dia = diaArgentina.format(d);
+  if (dia === diaArgentina.format(new Date())) return soloHora.format(d);
+  if (dia === diaArgentina.format(new Date(Date.now() - 24 * 3600 * 1000))) return 'ayer';
+  return formatearFechaCorta(fecha);
+}
+
+// Hora de un mensaje dentro del chat: solo la hora si es de hoy; si no, fecha y hora.
+export function horaDeMensaje(fecha) {
+  if (!fecha) return '';
+  const d = new Date(fecha);
+  return diaArgentina.format(d) === diaArgentina.format(new Date()) ? soloHora.format(d) : formatearFechaHora(fecha);
 }
