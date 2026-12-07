@@ -1,0 +1,1104 @@
+/* ============================================================================
+   Sistema visual de Kora
+   ----------------------------------------------------------------------------
+   Kora es una herramienta de trabajo: la gente entra a hacer una tarea, no a
+   mirar el diseño. Por eso la identidad vive en pocos lugares y bien
+   elegidos (el riel de color del menú, la tipografía, el oficio en los
+   detalles) y el resto se aparta del camino.
+
+   Todo color sale de las variables de :root. Un tema (public/temas/*.css)
+   es exactamente estas variables con otros valores: cambiar de tema es
+   reasignarlas, sin pisar reglas.
+
+   Orden de carga (main.jsx): bootstrap.min.css, bootstrap-icons.css,
+   este archivo, y al final, en caliente, el <link id="tema-activo"> que
+   inyecta useTemaActivo (src/hooks). Con igual especificidad gana el último.
+   ============================================================================ */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────────
+   Valores del tema Claro, que es también el que se ve mientras la hoja del
+   tema todavía no cargó.
+
+   La paleta se diseñó en OKLCH con un solo tono de marca (verde petróleo,
+   tono 205) y se exportó a hex. Cada par de texto y fondo se verificó
+   contra WCAG AA por cálculo, no a ojo. */
+:root {
+  /* Riel: el menú lateral en el color de marca. Es la firma de Kora y lo
+     que reaparece, a pantalla completa, en el login. */
+  --rail: #02353A;
+  --railHover: #0B4348;
+  --railActive: #EEF7F8;
+  --railInk: #EFF7F8;
+  --railInkMuted: #B0C2C4;
+  --railActiveInk: #003035;
+
+  /* Superficies: el fondo lleva un tinte mínimo del tono de marca para que
+     el riel y el contenido se lean como una sola pieza. */
+  --bg: #F3F8F8;
+  --surface: #FCFEFE;
+  --surface2: #EBF2F2;
+  --hover: #E5EDEE;
+  --track: #DDE7E8;
+
+  --line: #DAE1E2;
+  --lineSoft: #E7ECED;
+  --line2: #C7D0D1;
+  --lineInput: #B5C0C1;
+
+  --ink: #131F25;
+  --ink2: #354248;
+  --ink3: #555F65;
+  --ink4: #616B70;
+
+  /* El acento se reserva para acciones principales, selección y estado.
+     Nunca para decorar. */
+  --accent: #006A75;
+  --accentDeep: #00555F;
+  --accentSoft: #D5F1F5;
+  --accentLine: #ABDBE1;
+  --onAccent: #FFFFFF;
+
+  --ok: #246E3A;
+  --warn: #915C08;
+  --danger: #AC3031;
+
+  --scrim: rgba(2, 20, 24, .22);
+  --shadowPop: 0 0 0 1px rgba(2, 20, 24, .07), 0 12px 32px -8px rgba(2, 20, 24, .18);
+
+  /* Tipografía: una sola familia de trabajo, hecha para interfaces, con
+     números tabulares reales para importes y fechas. */
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+
+  --rSm: 8px;
+  --rMd: 12px;
+  --pad: 24px;
+  --sidebar: 232px;
+  --sidebarRail: 64px;
+
+  /* Movimiento. Curvas fuertes en lugar de las de CSS, que son débiles: la
+     de salida arranca rápido, que es lo que hace sentir que la interfaz
+     respondió. Ninguna transición de interfaz pasa de 300 ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-fast: 160ms;
+  --dur-base: 200ms;
+
+  --borderW: 1px;
+  --focusW: 2px;
+}
+
+/* ── 2. Puente con Bootstrap ───────────────────────────────────────────────
+   Bootstrap 5.3 está hecho de variables --bs-*. Redefinirlas acá hace que
+   sus componentes tomen la paleta solos, sin reescribir cada pantalla. */
+:root {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--ink);
+  --bs-body-font-family: var(--font);
+  --bs-body-font-size: var(--fs-base);
+  --bs-border-color: var(--line);
+  --bs-border-color-translucent: var(--line);
+  --bs-border-radius: var(--rSm);
+  --bs-border-radius-sm: 6px;
+  --bs-border-radius-lg: var(--rMd);
+  --bs-border-radius-xl: var(--rMd);
+  --bs-secondary-color: var(--ink3);
+  --bs-emphasis-color: var(--ink);
+  --bs-link-color: var(--accent);
+  --bs-link-hover-color: var(--accentDeep);
+  --bs-focus-ring-color: transparent;
+}
+
+/* ── 3. Base y superficies del navegador ─────────────────────────────────── */
+* { box-sizing: border-box; }
+
+html {
+  /* Sin el destello gris que pintan los navegadores móviles al tocar: cada
+     control ya tiene su propio estado :active. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  /* Suaviza el salto de brillo al cambiar entre tema claro y oscuro. */
+  transition: background-color var(--dur-base) ease, color var(--dur-base) ease;
+}
+
+/* Lo que el navegador dibuja por su cuenta también lleva el diseño:
+   selección, cursor de texto, controles nativos y foco. */
+::selection { background: var(--accentLine); color: var(--ink); }
+input, textarea { caret-color: var(--accent); }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
+
+:focus-visible {
+  outline: var(--focusW) solid var(--accent);
+  outline-offset: 2px;
+}
+
+a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--accentDeep); text-decoration: underline; }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line2);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+h1, h2, h3, h4, h5, h6 { letter-spacing: -0.015em; color: var(--ink); }
+
+/* Escala de títulos de producto: fija y con saltos cortos (1.2 aprox.).
+   En una herramienta hay muchos niveles de texto juntos y el contraste
+   exagerado entre tamaños se vuelve ruido. */
+.h3 { font-size: var(--fs-xl) !important; font-weight: 600 !important; line-height: 1.25; }
+.h6 { font-size: var(--fs-md) !important; font-weight: 600 !important; }
+.small, small { font-size: var(--fs-sm); }
+
+/* Cifras que el usuario compara: peso medio y ancho fijo por dígito, para
+   que las columnas no bailen cuando cambia un valor. */
+.k-num {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controles que no son contenido: no se seleccionan con un toque largo y
+   no esperan el doble toque del zoom antes de responder. */
+button, .btn, [role="button"], .k-nav-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── 4. Utilidades de Bootstrap que llevan color ───────────────────────────
+   Las utilidades de Bootstrap son !important; para ganarles hay que serlo
+   también. Este archivo carga después, así que con igual especificidad
+   gana el nuestro. */
+.text-dark      { color: var(--ink) !important; }
+.text-secondary { color: var(--ink3) !important; }
+.text-danger    { color: var(--danger) !important; }
+.text-success   { color: var(--ok) !important; }
+.text-white     { color: var(--onAccent) !important; }
+
+.bg-white { background-color: var(--surface) !important; }
+.bg-light { background-color: var(--surface2) !important; }
+.bg-dark  { background-color: var(--rail) !important; }
+.bg-body,
+.bg-body-tertiary { background-color: var(--bg) !important; }
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end     { border-color: var(--line) !important; }
+.border-light   { border-color: var(--lineSoft) !important; }
+
+/* La jerarquía se define con bordes, no con sombras. Una sola forma de
+   elevación por superficie. */
+.shadow-sm, .shadow { box-shadow: none !important; }
+
+.fw-bold     { font-weight: 600 !important; }
+.fw-semibold { font-weight: 600 !important; }
+.fw-medium   { font-weight: 500 !important; }
+
+/* ── 5. Componentes de Bootstrap ───────────────────────────────────────── */
+.card {
+  --bs-card-bg: var(--surface);
+  --bs-card-border-color: var(--line);
+  --bs-card-border-width: var(--borderW);
+  --bs-card-border-radius: var(--rMd);
+  --bs-card-inner-border-radius: calc(var(--rMd) - 1px);
+  --bs-card-cap-bg: var(--surface);
+  --bs-card-color: var(--ink);
+}
+
+.card-header { border-bottom-color: var(--lineSoft) !important; }
+
+.list-group {
+  --bs-list-group-bg: var(--surface);
+  --bs-list-group-color: var(--ink);
+  --bs-list-group-border-color: var(--lineSoft);
+  --bs-list-group-action-hover-bg: var(--hover);
+  --bs-list-group-action-hover-color: var(--ink);
+}
+
+.table {
+  --bs-table-bg: var(--surface);
+  --bs-table-color: var(--ink);
+  --bs-table-border-color: var(--lineSoft);
+  --bs-table-hover-bg: var(--hover);
+  --bs-table-hover-color: var(--ink);
+  --bs-table-striped-bg: var(--surface2);
+  --bs-table-striped-color: var(--ink);
+  margin-bottom: 0;
+}
+
+/* Encabezado de tabla: texto chico, en caja normal y con color secundario.
+   Se distingue por posición y tono, sin necesidad de gritar en mayúsculas. */
+.table > thead.table-light th,
+.table > thead th {
+  background-color: var(--surface2) !important;
+  color: var(--ink3) !important;
+  border-bottom-color: var(--line) !important;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td { border-bottom-color: var(--lineSoft) !important; }
+.table > tbody > tr:last-child > td { border-bottom: 0 !important; }
+
+/* Tablas con acciones por fila: la última columna (editar, eliminar)
+   queda fija a la derecha. Cuando la tabla no entra a lo ancho y hay que
+   desplazarla, las acciones siguen a mano en vez de quedar fuera de la
+   pantalla. Se pinta con el fondo de la tabla para que el hover de
+   Bootstrap la cubra igual que al resto de la fila. */
+.k-tabla > :not(caption) > tr > :last-child {
+  position: sticky;
+  right: 0;
+  background-color: var(--bs-table-bg);
+  box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, transparent));
+}
+.k-tabla > thead > tr > :last-child { background-color: var(--surface2) !important; }
+
+/* Layout fijo: cada columna toma el ancho que se le asigna en el
+   encabezado y la principal (el nombre) se queda con el resto. Sin esto,
+   un email largo pedía su ancho completo y la tabla prefería desbordarse
+   antes que achicar la columna. Por debajo de 680 px la tabla deja de
+   comprimirse y pasa a desplazarse, con las acciones siempre a mano. */
+.k-tabla-fija { table-layout: fixed; width: 100%; min-width: 680px; }
+.k-tabla-fija > tbody > tr > td:not(:last-child) { overflow: hidden; }
+
+/* Botones.
+   - El color del fondo cambia con 'ease' (es un cambio de color, no un
+     movimiento), y la escala al presionar con la curva de salida.
+   - scale(0.97) al presionar: confirma al instante que la interfaz
+     registró el toque. También escala el texto y el ícono, que es lo que
+     lo hace sentir físico. */
+.btn {
+  --bs-btn-border-radius: var(--rSm);
+  --bs-btn-font-weight: 500;
+  --bs-btn-font-size: var(--fs-sm);
+  --bs-btn-focus-box-shadow: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* El nombre de la clase es heredado (la usan todas las pantallas); hoy es
+   el botón principal y lleva el color de marca. */
+.btn-dark {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-color: var(--onAccent);
+  --bs-btn-hover-bg: var(--accentDeep);
+  --bs-btn-hover-border-color: var(--accentDeep);
+  --bs-btn-hover-color: var(--onAccent);
+  --bs-btn-active-bg: var(--accentDeep);
+  --bs-btn-active-border-color: var(--accentDeep);
+  --bs-btn-active-color: var(--onAccent);
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-disabled-color: var(--onAccent);
+  --bs-btn-disabled-opacity: .55;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink2);
+  --bs-btn-border-color: var(--lineInput);
+  --bs-btn-bg: var(--surface);
+  --bs-btn-hover-bg: var(--surface2);
+  --bs-btn-hover-border-color: var(--lineInput);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-active-bg: var(--hover);
+  --bs-btn-active-border-color: var(--lineInput);
+  --bs-btn-active-color: var(--ink);
+}
+
+/* Botones de ícono dentro de filas (editar, eliminar). */
+.btn-light {
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-color: var(--ink3);
+  --bs-btn-hover-bg: var(--hover);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-active-bg: var(--track);
+  --bs-btn-active-border-color: transparent;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--lineInput);
+  --bs-btn-bg: var(--surface);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-hover-color: var(--onAccent);
+  --bs-btn-active-bg: var(--danger);
+  --bs-btn-active-border-color: var(--danger);
+}
+
+/* En pantallas táctiles el :hover queda "pegado" después de tocar. Ahí el
+   hover de Bootstrap se iguala al estado normal y el feedback lo da el
+   :active, que sí es un toque real. */
+@media (hover: none), (pointer: coarse) {
+  .btn {
+    --bs-btn-hover-bg: var(--bs-btn-bg);
+    --bs-btn-hover-border-color: var(--bs-btn-border-color);
+    --bs-btn-hover-color: var(--bs-btn-color);
+  }
+}
+
+/* Formularios */
+.form-control,
+.form-select,
+textarea.form-control {
+  background-color: var(--surface);
+  border-color: var(--lineInput);
+  color: var(--ink);
+  border-radius: var(--rSm);
+  font-size: var(--fs-base);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.form-control::placeholder { color: var(--ink4); opacity: 1; }
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}
+
+.form-control:disabled { background-color: var(--surface2); color: var(--ink4); }
+
+/* En celular, iOS hace zoom sobre cualquier campo con letra menor a 16px
+   y no vuelve atrás. Con puntero grueso (dedo) se sube a 16px; con mouse
+   se conserva la densidad de escritorio. */
+@media (pointer: coarse) {
+  .form-control, .form-select, textarea, .k-search-input { font-size: 16px; }
+}
+
+.form-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink2);
+  margin-bottom: 6px;
+}
+
+.input-group-text {
+  background-color: var(--surface2) !important;
+  border-color: var(--lineInput) !important;
+  color: var(--ink4);
+}
+
+.form-check-input {
+  border-color: var(--lineInput);
+  background-color: var(--surface);
+}
+.form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+.form-check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.form-check-label { font-size: var(--fs-sm); color: var(--ink2); }
+
+/* Avisos */
+.alert { border-radius: var(--rSm); font-size: var(--fs-sm); }
+.alert-danger {
+  --bs-alert-bg: color-mix(in srgb, var(--danger) 9%, var(--surface));
+  --bs-alert-color: var(--danger);
+  --bs-alert-border-color: color-mix(in srgb, var(--danger) 25%, var(--surface));
+}
+.alert-success {
+  --bs-alert-bg: color-mix(in srgb, var(--ok) 9%, var(--surface));
+  --bs-alert-color: var(--ok);
+  --bs-alert-border-color: color-mix(in srgb, var(--ok) 25%, var(--surface));
+}
+
+/* ── 6. Piezas propias ─────────────────────────────────────────────────── */
+
+/* Etiquetas de estado. El texto va en el color del estado sobre un tinte
+   del 12% del mismo color: el contraste de cada combinación se verificó en
+   los tres temas. */
+.k-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.k-tag-accent  { background: var(--accentSoft); color: var(--accentDeep); }
+.k-tag-ok      { background: color-mix(in srgb, var(--ok) 12%, var(--surface));     color: var(--ok); }
+.k-tag-warn    { background: color-mix(in srgb, var(--warn) 12%, var(--surface));   color: var(--warn); }
+.k-tag-danger  { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.k-tag-neutral { background: var(--surface2); color: var(--ink3); }
+.k-tag-muted   { background: var(--surface2); color: var(--ink4); }
+
+.k-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.k-dot-ok    { background: var(--ok); }
+.k-dot-warn  { background: var(--warn); }
+.k-dot-muted { background: var(--ink4); }
+
+/* Recuadro con ícono para el tipo de contenido (texto, imagen, archivo):
+   ahí el ícono informa, no decora. */
+.k-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--rSm);
+  background: var(--surface2);
+  color: var(--ink3);
+}
+
+/* Extensión de un archivo. Es un dato, así que se muestra como texto. */
+.k-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--surface2);
+  color: var(--ink3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.k-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--ink3);
+  font-weight: 600;
+}
+.k-avatar-accent { background: var(--accentSoft); color: var(--accentDeep); }
+
+/* Barra de herramientas de una sección (buscador y filtros). Va suelta,
+   sin tarjeta alrededor: una tarjeta para un solo campo es una caja que
+   no agrupa nada. */
+.k-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* Tira de indicadores: varios números en un solo contenedor, separados por
+   una línea. Reemplaza la fila de tarjetas idénticas con ícono. */
+.k-stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  background: var(--surface);
+  border: var(--borderW) solid var(--line);
+  border-radius: var(--rMd);
+}
+/* Cada indicador comparte las filas de la grilla (subgrid): si una
+   etiqueta ocupa dos líneas, las cifras de toda la tira siguen alineadas
+   en la misma altura en vez de quedar escalonadas. */
+.k-stats { grid-template-rows: auto auto auto; }
+.k-stat {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-content: start;
+  padding: 18px 20px;
+  min-width: 0;
+}
+.k-stat-label { align-self: end; }
+.k-stat + .k-stat { border-left: var(--borderW) solid var(--lineSoft); }
+.k-stat-label {
+  font-size: var(--fs-sm);
+  color: var(--ink3);
+  margin: 0 0 6px;
+}
+.k-stat-value {
+  font-size: 28px;
+  line-height: 1.1;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+.k-stat-note {
+  font-size: var(--fs-xs);
+  color: var(--ink4);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .k-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k-stat:nth-child(3) { border-left: 0; }
+  .k-stat:nth-child(n+3) { border-top: var(--borderW) solid var(--lineSoft); }
+}
+
+/* Estados vacíos: dicen qué va a aparecer ahí y cómo empezar, en lugar de
+   un "no hay nada". */
+.k-empty {
+  text-align: center;
+  padding: 48px 16px;
+}
+.k-empty-icon {
+  font-size: 28px;
+  color: var(--ink4);
+  display: block;
+  margin-bottom: 10px;
+}
+.k-empty-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+.k-empty-text {
+  color: var(--ink3);
+  font-size: var(--fs-sm);
+  max-width: 44ch;
+  margin: 4px auto 0;
+}
+.k-empty .btn { margin-top: 16px; }
+
+/* Esqueletos de carga: muestran la forma de lo que viene, en lugar de un
+   spinner en el medio del contenido. El brillo es movimiento constante,
+   por eso va lineal. */
+.k-skeleton { padding: 8px 0; }
+.k-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.k-skel {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: var(--surface2);
+  border-radius: 6px;
+}
+.k-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+  animation: shimmer 1.4s linear infinite;
+}
+.k-skel-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+.k-skel-line { height: 10px; flex: 1; max-width: 260px; }
+.k-skel-line.corta { max-width: 120px; flex: 0 1 120px; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ── 7. Estructura de la aplicación ──────────────────────────────────────── */
+.k-shell { min-height: 100vh; background: var(--bg); }
+
+.k-aside {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  background: var(--rail);
+  color: var(--railInk);
+  overflow: hidden;
+  z-index: 1040;
+}
+/* El cambio de ancho no se anima a propósito: animar width y margin
+   recalcula el layout de toda la página en cada cuadro. El salto es
+   instantáneo y el contenido no tiembla. */
+.k-aside.collapsed { width: var(--sidebarRail); }
+
+.k-main {
+  margin-left: var(--sidebar);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.k-main.collapsed { margin-left: var(--sidebarRail); }
+
+@media (max-width: 768px) {
+  .k-main,
+  .k-main.collapsed { margin-left: var(--sidebarRail); }
+  .k-aside { width: var(--sidebarRail); }
+}
+
+/* Sin animación de entrada: en una herramienta se navega decenas de veces
+   por día, y hacer esperar una coreografía en cada cambio de pantalla la
+   vuelve lenta. */
+.k-page {
+  padding: var(--pad);
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+}
+
+/* Marca: un cuadrado claro con la inicial en el color del riel. */
+.k-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--rSm);
+  background: var(--railInk);
+  color: var(--rail);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex: none;
+}
+
+.k-rail-toggle {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  color: var(--railInkMuted);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+.k-rail-toggle:active { transform: scale(0.94); }
+
+/* Con el menú cerrado el logo hace de botón para abrirlo: al pasar el
+   mouse la inicial se reemplaza por una flecha. */
+.k-logo-boton {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+.k-logo-boton .k-logo-flecha { display: none; font-size: 14px; line-height: 1; }
+.k-logo-boton:active { transform: scale(0.94); }
+.k-logo-boton:focus-visible .k-logo-letra { display: none; }
+.k-logo-boton:focus-visible .k-logo-flecha { display: block; }
+
+.k-nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--railInkMuted);
+  padding: 0 10px 6px;
+}
+
+.k-nav-rule {
+  height: 1px;
+  background: color-mix(in srgb, var(--railInk) 14%, transparent);
+  margin: 0 10px 8px;
+}
+
+.k-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--rSm);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  background: transparent;
+  color: var(--railInkMuted);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+.k-nav-btn:active { transform: scale(0.97); }
+
+.k-nav-btn .k-nav-chip {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 16px;
+}
+
+/* La sección actual: una pieza clara recortada sobre el riel. Es el único
+   lugar del menú con contraste máximo, así siempre se sabe dónde se está. */
+.k-nav-btn.active {
+  background: var(--railActive);
+  color: var(--railActiveInk);
+}
+
+.k-nav-btn:focus-visible { outline-color: var(--railInk); }
+
+@media (hover: hover) and (pointer: fine) {
+  .k-rail-toggle:hover { background: var(--railHover); color: var(--railInk); }
+  .k-logo-boton:hover { background: var(--railActive); color: var(--railActiveInk); }
+  .k-logo-boton:hover .k-logo-letra { display: none; }
+  .k-logo-boton:hover .k-logo-flecha { display: block; }
+  .k-nav-btn:not(.active):hover { background: var(--railHover); color: var(--railInk); }
+  .k-nav-btn.danger:hover { color: var(--railInk); }
+}
+
+/* Con el riel colapsado no hay texto: íconos y avatar se centran en el
+   ancho disponible. */
+.k-aside.collapsed .k-nav-btn,
+.k-aside.collapsed .k-usuario {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+
+/* Fila del usuario en el pie: mismas medidas que .k-nav-btn, para que el
+   avatar y el ícono de cerrar sesión caigan sobre el mismo eje. */
+.k-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.k-usuario .k-avatar {
+  background: color-mix(in srgb, var(--railInk) 16%, transparent);
+  color: var(--railInk);
+}
+.k-usuario-rol { font-size: 11px; color: var(--railInkMuted); }
+
+.k-aside-pie { border-top: 1px solid color-mix(in srgb, var(--railInk) 14%, transparent); }
+
+/* Barra superior */
+.k-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--bg);
+  border-bottom: var(--borderW) solid var(--line);
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--pad);
+}
+
+/* Buscador.
+   Una sola caja con el ícono adentro: el foco lo toma el contenedor
+   entero, así no hay anillo cortado contra el ícono. Al enfocarlo solo
+   cambia el borde, sin brillo. */
+.k-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: var(--borderW) solid var(--line);
+  border-radius: var(--rSm);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) ease;
+}
+.k-search:focus-within { border-color: var(--accent); }
+
+.k-search-topbar { max-width: 360px; }
+
+.k-search-icono {
+  color: var(--ink4);
+  font-size: 13px;
+  flex: none;
+}
+
+.k-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  outline: none;
+}
+.k-search-input::placeholder { color: var(--ink4); }
+.k-search-input:focus-visible { outline: none; }
+
+.k-search-limpiar {
+  border: 0;
+  background: transparent;
+  color: var(--ink4);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 11px;
+  flex: none;
+  display: flex;
+}
+
+/* El panel de resultados nace del buscador: crece hacia abajo desde su
+   borde superior, no aparece de la nada en el centro. */
+.k-search-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  background: var(--surface);
+  border-radius: var(--rMd);
+  box-shadow: var(--shadowPop);
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  transform-origin: top center;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+@starting-style {
+  .k-search-panel { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+
+.k-search-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+}
+.k-search-item:focus-visible { outline-offset: -2px; }
+
+.k-search-vacio {
+  padding: 14px;
+  font-size: var(--fs-sm);
+  color: var(--ink3);
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-search-limpiar:hover { color: var(--ink); }
+  .k-search-item:hover { background: var(--hover); }
+}
+
+/* Contador de contenidos compartidos sin leer, sobre la campana. */
+.k-badge-contador {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--onAccent);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ── 8. Pantallas de acceso (login y registro) ────────────────────────────
+   El panel de la izquierda es el riel de la aplicación a pantalla
+   completa: la misma pieza de color que después, adentro, queda como
+   menú. Así entrar a Kora se lee como una continuidad y no como dos
+   productos distintos.
+
+   Es lo único de Kora que tiene una animación de autor, porque se ve una
+   vez por día. Corre una sola vez al cargar y no queda en bucle. */
+.k-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.k-auth-panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 48px;
+  background: var(--rail);
+  color: var(--railInk);
+  min-width: 0;
+}
+
+/* El contenido del panel va por encima del lienzo de la red. */
+.k-auth-panel > :not(.k-red) { position: relative; }
+
+.k-auth-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.k-auth-claim {
+  margin: 0;
+  font-size: clamp(28px, 3.1vw, 40px);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.k-auth-sub {
+  margin: 16px 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--railInkMuted);
+  max-width: 38ch;
+}
+
+.k-auth-foot {
+  font-size: var(--fs-xs);
+  color: var(--railInkMuted);
+}
+
+/* Entrada: cada línea se descubre de abajo hacia arriba con un recorte,
+   como si el riel la fuera revelando. Escalonado corto entre piezas. */
+.k-revela {
+  animation: revela 700ms var(--ease-out) both;
+}
+.k-revela-2 { animation-delay: 70ms; }
+.k-revela-3 { animation-delay: 140ms; }
+@keyframes revela {
+  from { opacity: 0; transform: translateY(14px); clip-path: inset(0 0 100% 0); }
+  to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+
+.k-auth-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  min-width: 0;
+}
+
+.k-auth-form > div {
+  width: 100%;
+  max-width: 360px;
+}
+
+.k-auth-titulo {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+
+/* En pantallas angostas el panel se reduce a una franja del riel con la
+   marca: se conserva la identidad sin empujar el formulario fuera de
+   vista. */
+@media (max-width: 860px) {
+  .k-auth { grid-template-columns: 1fr; }
+  .k-auth-panel { padding: 20px 24px; }
+  .k-auth-panel .k-auth-cuerpo,
+  .k-auth-panel .k-auth-foot { display: none; }
+}
+
+/* ── 9. Detalles de pantalla ─────────────────────────────────────────────── */
+
+/* Lista de conversaciones: la seleccionada lleva fondo y una marca de
+   acento a la izquierda. */
+.chat-item {
+  background: transparent;
+  box-shadow: inset 2px 0 0 transparent;
+  transition: background-color var(--dur-fast) ease;
+  cursor: pointer;
+}
+.chat-item.selected {
+  background: var(--hover);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-item:not(.selected):hover { background: var(--surface2); }
+}
+
+.bubble-own {
+  background: var(--accent);
+  color: var(--onAccent);
+  border: var(--borderW) solid var(--accent);
+  border-bottom-right-radius: 4px !important;
+}
+.bubble-received {
+  background: var(--surface);
+  color: var(--ink2);
+  border: var(--borderW) solid var(--line);
+  border-bottom-left-radius: 4px !important;
+}
+
+/* ── 10. Movimiento reducido ─────────────────────────────────────────────
+   Menos movimiento, no cero: se quitan los desplazamientos y escalas, y se
+   conservan los cambios de opacidad y color que explican un estado. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled),
+  .k-nav-btn:active,
+  .k-rail-toggle:active,
+  .k-logo-boton:active { transform: none; }
+
+  .k-search-panel { transition: opacity var(--dur-fast) ease; }
+  @starting-style {
+    .k-search-panel { transform: none; }
+  }
+
+  .k-revela {
+    animation: revelaSuave 240ms ease both;
+  }
+  @keyframes revelaSuave { from { opacity: 0; } to { opacity: 1; } }
+
+  .k-skel::after { animation: none; }
+}

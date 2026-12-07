@@ -1,0 +1,60 @@
+/* Tema Alto contraste — para baja visión.
+   Este tema no cambia el gusto, cambia la legibilidad: fondo blanco puro,
+   texto casi negro, bordes oscuros en todos los controles y un anillo de
+   foco más grueso. Los bordes de los campos llegan al 3:1 que WCAG pide
+   para controles (en los otros dos temas son más suaves, y para quien lo
+   necesita está este). */
+:root {
+  --rail: #020B10;
+  --railHover: #152127;
+  --railActive: #FFFFFF;
+  --railInk: #FFFFFF;
+  --railInkMuted: #DBDFE1;
+  --railActiveInk: #020B10;
+
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface2: #F0F2F3;
+  --hover: #E5E8EA;
+  --track: #DBDFE1;
+
+  --line: #243036;
+  --lineSoft: #697379;
+  --line2: #182429;
+  --lineInput: #182429;
+
+  --ink: #030A11;
+  --ink2: #030A11;
+  --ink3: #1B252D;
+  --ink4: #262F36;
+
+  --accent: #005260;
+  --accentDeep: #003A45;
+  --accentSoft: #CAF0F5;
+  --accentLine: #005260;
+  --onAccent: #FFFFFF;
+
+  --ok: #00521F;
+  --warn: #713F00;
+  --danger: #940015;
+
+  --scrim: rgba(0, 0, 0, .45);
+  --shadowPop: 0 0 0 2px #020B10;
+
+  --borderW: 1px;
+  --focusW: 3px;
+}
+
+/* Fuera de los tokens, solo lo que suma legibilidad real: */
+
+/* Los enlaces se reconocen sin depender del color. */
+a { text-decoration: underline; }
+
+/* Las etiquetas de estado llevan borde: el color de fondo solo no alcanza
+   para separarlas del entorno. */
+.k-tag { box-shadow: inset 0 0 0 1px currentColor; }
+
+/* La fila bajo el mouse y la sección activa se marcan con algo más que un
+   tinte. */
+.table-hover > tbody > tr:hover > td { box-shadow: inset 0 -2px 0 var(--ink); }
+.k-nav-btn.active { box-shadow: inset 0 0 0 2px var(--railInk); }

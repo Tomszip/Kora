@@ -1,0 +1,16 @@
+/* Estilos propios de la versión en React. Todo lo demás viene de styles.css, el mismo sistema
+   visual de PW1, sin cambios. */
+
+/* Lienzo de la red animada del login (en Angular eran los estilos del componente RedLogin). */
+.k-red { position: absolute; inset: 0; display: block; pointer-events: none; }
+.k-red canvas { width: 100%; height: 100%; display: block; }
+
+/* Pantallas de espera o de aviso a pantalla completa (arranque, sitio sin instalar). */
+.k-cargando-pantalla {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}

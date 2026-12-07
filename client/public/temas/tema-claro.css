@@ -1,0 +1,48 @@
+/* Tema Claro — el de uso diario.
+   Kora se usa en un escritorio, en horario laboral y con luz de oficina:
+   por eso el tema base es claro. El riel va en verde petróleo profundo y el
+   fondo lleva un tinte mínimo del mismo tono.
+
+   Un tema es exactamente esto: los tokens de src/styles.css con otros
+   valores. La paleta se diseñó en OKLCH y cada par de texto y fondo se
+   verificó contra WCAG AA por cálculo. */
+:root {
+  --rail: #02353A;
+  --railHover: #0B4348;
+  --railActive: #EEF7F8;
+  --railInk: #EFF7F8;
+  --railInkMuted: #B0C2C4;
+  --railActiveInk: #003035;
+
+  --bg: #F3F8F8;
+  --surface: #FCFEFE;
+  --surface2: #EBF2F2;
+  --hover: #E5EDEE;
+  --track: #DDE7E8;
+
+  --line: #DAE1E2;
+  --lineSoft: #E7ECED;
+  --line2: #C7D0D1;
+  --lineInput: #B5C0C1;
+
+  --ink: #131F25;
+  --ink2: #354248;
+  --ink3: #555F65;
+  --ink4: #616B70;
+
+  --accent: #006A75;
+  --accentDeep: #00555F;
+  --accentSoft: #D5F1F5;
+  --accentLine: #ABDBE1;
+  --onAccent: #FFFFFF;
+
+  --ok: #246E3A;
+  --warn: #915C08;
+  --danger: #AC3031;
+
+  --scrim: rgba(2, 20, 24, .22);
+  --shadowPop: 0 0 0 1px rgba(2, 20, 24, .07), 0 12px 32px -8px rgba(2, 20, 24, .18);
+
+  --borderW: 1px;
+  --focusW: 2px;
+}

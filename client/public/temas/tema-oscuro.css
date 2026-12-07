@@ -1,0 +1,45 @@
+/* Tema Oscuro — para poca luz.
+   No es el claro invertido: cada nivel de superficie se eligió a mano para
+   que la elevación se lea por luminosidad (fondo, tarjeta, tarjeta sobre
+   tarjeta). El riel queda más oscuro que el fondo porque separa una región
+   estructural; el acento se aclara y el texto sobre él pasa a ser oscuro. */
+:root {
+  --rail: #030F10;
+  --railHover: #0A1C1E;
+  --railActive: #143034;
+  --railInk: #E5EDEE;
+  --railInkMuted: #9BA7A9;
+  --railActiveInk: #EFF7F8;
+
+  --bg: #0D1416;
+  --surface: #121B1D;
+  --surface2: #192426;
+  --hover: #1E292B;
+  --track: #222D30;
+
+  --line: #242D30;
+  --lineSoft: #192225;
+  --line2: #343F42;
+  --lineInput: #3E4A4D;
+
+  --ink: #E5EDEE;
+  --ink2: #C4CCCF;
+  --ink3: #A0AAAC;
+  --ink4: #939DA0;
+
+  --accent: #56C4CA;
+  --accentDeep: #84DCE0;
+  --accentSoft: #0E3135;
+  --accentLine: #155157;
+  --onAccent: #051214;
+
+  --ok: #76C788;
+  --warn: #E9B860;
+  --danger: #F3827A;
+
+  --scrim: rgba(0, 0, 0, .55);
+  --shadowPop: 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 40px -8px rgba(0, 0, 0, .6);
+
+  --borderW: 1px;
+  --focusW: 2px;
+}
