@@ -18,6 +18,9 @@ import Dashboard from './paginas/Dashboard';
 import Clientes from './paginas/Clientes';
 import Conversaciones from './paginas/Conversaciones';
 import Contenidos from './paginas/Contenidos';
+import Usuarios from './paginas/Usuarios';
+import Categorias from './paginas/Categorias';
+import Moderacion from './paginas/Moderacion';
 
 export default function App() {
   const dispatch = useDispatch();
@@ -57,9 +60,9 @@ export default function App() {
           <Route path="/configuracion" element={<EnConstruccion titulo="Configuración" />} />
 
           <Route element={<RutaProtegida soloAdmin />}>
-            <Route path="/usuarios" element={<EnConstruccion titulo="Usuarios" />} />
-            <Route path="/categorias" element={<EnConstruccion titulo="Categorías" />} />
-            <Route path="/moderacion" element={<EnConstruccion titulo="Moderación" />} />
+            <Route path="/usuarios" element={<Usuarios />} />
+            <Route path="/categorias" element={<Categorias />} />
+            <Route path="/moderacion" element={<Moderacion />} />
           </Route>
         </Route>
       </Route>
