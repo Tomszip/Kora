@@ -13,7 +13,7 @@ import Cargando from './componentes/Cargando';
 import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import SitioNoDisponible from './paginas/SitioNoDisponible';
-import EnConstruccion from './paginas/EnConstruccion';
+import Configuracion from './paginas/Configuracion';
 import Dashboard from './paginas/Dashboard';
 import Clientes from './paginas/Clientes';
 import Conversaciones from './paginas/Conversaciones';
@@ -57,7 +57,7 @@ export default function App() {
           <Route path="/conversaciones" element={<Conversaciones />} />
           <Route path="/clientes" element={<Clientes />} />
           <Route path="/contenidos" element={<Contenidos />} />
-          <Route path="/configuracion" element={<EnConstruccion titulo="Configuración" />} />
+          <Route path="/configuracion" element={<Configuracion />} />
 
           <Route element={<RutaProtegida soloAdmin />}>
             <Route path="/usuarios" element={<Usuarios />} />
