@@ -2,7 +2,7 @@
 const { Op, literal } = require('sequelize');
 const ErrorHttp = require('../utils/ErrorHttp');
 const { Usuario, Contenido } = require('../models');
-const { texto, validarNombre, validarEmail, validarContrasena } = require('../utils/validacion');
+const { texto, patronLike, validarNombre, validarEmail, validarContrasena } = require('../utils/validacion');
 const { hashear } = require('../utils/contrasena');
 const { borrarArchivo } = require('../utils/archivos');
 
@@ -17,9 +17,8 @@ async function buscar(req, res) {
     return res.json([]);
   }
 
-  // Los comodines de LIKE (% y _) que escriba el usuario se escapan para que se busquen como
-  // texto. El valor igual viaja como parámetro: Sequelize nunca lo pega en el SQL.
-  const patron = `%${termino.slice(0, 100).replace(/[\\%_]/g, '\\$&')}%`;
+  // Escapa los comodines de LIKE (ver utils/validacion.js).
+  const patron = patronLike(termino);
 
   const usuarios = await Usuario.findAll({
     where: {

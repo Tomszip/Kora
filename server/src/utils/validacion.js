@@ -52,3 +52,15 @@ function validarContrasena(contrasena) {
 module.exports.validarNombre = validarNombre;
 module.exports.validarEmail = validarEmail;
 module.exports.validarContrasena = validarContrasena;
+
+// Patrón para buscar "contiene" con LIKE. Los comodines de LIKE (% y _) que escriba el usuario se
+// escapan para que se busquen como texto: buscar "50%" no tiene que traer todo lo que empiece con
+// 50. El valor igual viaja como parámetro: Sequelize nunca lo pega en el SQL.
+// En la regex, [\\%_] es "una barra invertida, un % o un _"; '\\$&' antepone una barra invertida a
+// lo encontrado ($& es "lo que coincidió"). La barra también se escapa porque es el carácter de
+// escape de LIKE.
+function patronLike(termino) {
+  return `%${termino.slice(0, 100).replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+module.exports.patronLike = patronLike;
