@@ -40,9 +40,11 @@ export default function Sidebar({ contraido, alAlternar }) {
   const grupos = esAdmin ? [GRUPO_TRABAJO, GRUPO_ADMIN, GRUPO_CUENTA] : [GRUPO_TRABAJO, GRUPO_CUENTA];
   const inicialSitio = nombreSitio.charAt(0).toUpperCase();
 
+  // "voluntaria" evita que RutaProtegida recuerde esta página: si no, el PRÓXIMO usuario que entre
+  // en esta computadora caería en la última pantalla del anterior en vez del Dashboard.
   function salir() {
-    dispatch(cerrarSesion());
-    navegar('/login');
+    dispatch(cerrarSesion({ voluntaria: true }));
+    navegar('/login', { replace: true });
   }
 
   return (

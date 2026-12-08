@@ -71,11 +71,14 @@ const sesionSlice = createSlice({
   reducers: {
     // Redux Toolkit usa Immer: se puede "modificar" el estado y por detrás arma una copia nueva.
     // Sin Immer habría que escribir return { ...estado, token: null, ... }.
-    cerrarSesion(estado) {
+    // payload opcional { voluntaria: true }: el usuario tocó "Cerrar sesión". Si no viene, la sesión
+    // se cortó sola (token vencido o cuenta desactivada: el interceptor de axios recibió un 401).
+    cerrarSesion(estado, accion) {
       estado.token = null;
       estado.usuario = null;
       estado.validada = true;
       estado.error = null;
+      estado.salidaVoluntaria = Boolean(accion.payload?.voluntaria);
     },
     actualizarUsuario(estado, accion) {
       estado.usuario = { ...estado.usuario, ...accion.payload };
