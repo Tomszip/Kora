@@ -2,8 +2,11 @@
 // Angular de PW1 (HttpClient + getHeaders()), pero el token se agrega solo en un lugar.
 import axios from 'axios';
 
-// Vite reemplaza import.meta.env.VITE_* al compilar. Sin .env, se usa la dirección de desarrollo.
-export const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+// Vite reemplaza import.meta.env.VITE_* al compilar. Sin .env, la API se busca en la MISMA máquina
+// desde la que se abrió la página, en el puerto 3000: en la PC eso es localhost, y desde un celular
+// en la misma red es la IP de la PC (por ejemplo 192.168.0.19). Fijo en "localhost" no andaría en
+// el celular, porque ahí "localhost" es el propio teléfono.
+export const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:3000/api`;
 
 export const api = axios.create({ baseURL: URL_API });
 

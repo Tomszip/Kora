@@ -2,7 +2,7 @@
 
 ## Carátula
 
-- **Autores:** Lucero, Ignacio Tomás — Acosta, Sofía
+- **Autores:** Tomas Lucero — Sofia Acosta
 - **Materia:** Programación Web 2
 - **Institución:** UCES – Tecnicatura en Programación de Sistemas
 - **Fecha de presentación:** diciembre de 2026
@@ -349,7 +349,21 @@ Para **apagar**: `Ctrl + C` en cada consola, y **Stop** en MySQL desde XAMPP. No
 
 Para **volver a usarla otro día**: Start en MySQL y luego los pasos 5 a 7. Instalar no hace falta otra vez.
 
-### 8.4 Problemas comunes
+### 8.4 Abrirla desde un celular (opcional)
+
+El celular tiene que estar conectado al **mismo wifi** que la PC.
+
+1. En la consola 2 (carpeta `client`), en lugar de `npm run dev` usar:
+   ```powershell
+   npm run dev:red
+   ```
+   Vite muestra dos direcciones. La que importa es la de **`Network`**, por ejemplo `http://192.168.0.19:5173/`.
+2. Si Windows pregunta si permite que **Node.js** acceda a la red, tocar **Permitir** (redes privadas).
+3. En el navegador del celular, abrir la dirección de `Network` y entrar como siempre.
+
+No hace falta tocar nada más. La página busca la API en la misma IP desde la que se abrió (puerto 3000), y el backend acepta páginas de la red local (192.168.x.x, 10.x.x.x, 172.16–31.x.x) en el puerto del frontend.
+
+### 8.5 Problemas comunes
 
 | Síntoma | Causa | Solución |
 |---|---|---|
@@ -358,6 +372,7 @@ Para **volver a usarla otro día**: Start en MySQL y luego los pasos 5 a 7. Inst
 | La página dice "Sitio no disponible" | El backend no está corriendo o falta instalar | Paso 5, o paso 4 |
 | La base ya tiene un sitio instalado | Se corrió el instalador dos veces sobre la misma base | Usar otro nombre de base, o borrarla en phpMyAdmin |
 | Error de CORS en la consola del navegador | El frontend abrió en otro puerto (por ejemplo 5174) porque el 5173 estaba ocupado | Cerrar el otro `npm run dev` y volver a levantarlo |
+| El celular no abre la página, o dice "No se puede conectar con el servidor" | Otra red wifi, o el firewall de Windows bloquea a Node | Revisar el wifi. En *Firewall de Windows → Permitir una aplicación*, tildar **Node.js** en **Privada**, y que la red de la PC esté marcada como **Privada** |
 
 ---
 

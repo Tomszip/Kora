@@ -5,6 +5,7 @@
 const express = require('express');
 const cors = require('cors');
 const { origenCliente } = require('./config/entorno');
+const { esOrigenPermitido } = require('./utils/origenes');
 const rutas = require('./routes');
 const { rutaNoEncontrada, manejarErrores } = require('./middlewares/errores');
 
@@ -12,8 +13,9 @@ const app = express();
 
 // El frontend (localhost:5173) y la API (localhost:3000) son orígenes distintos y el navegador
 // bloquea las respuestas entre ellos salvo que la API lo permita. En PW1 se permitía a cualquiera
-// ("*"); acá solo al frontend propio.
-app.use(cors({ origin: origenCliente }));
+// ("*"); acá solo al frontend propio: el de ORIGEN_CLIENTE y, para probar desde un celular, ese
+// mismo puerto abierto desde una IP de la red local (ver utils/origenes.js).
+app.use(cors({ origin: (origen, listo) => listo(null, esOrigenPermitido(origen, origenCliente)) }));
 
 // Convierte el cuerpo JSON del pedido en req.body. El límite corta cuerpos gigantes que solo
 // servirían para saturar el servidor (los archivos van por otro camino).

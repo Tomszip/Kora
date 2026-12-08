@@ -3,10 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "Frontend de Kora (React + Redux + React Router)",
-  "author": "Lucero, Ignacio Tomás — Acosta, Sofía",
+  "author": "Tomas Lucero — Sofia Acosta",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:red": "vite --host",
     "build": "vite build",
     "preview": "vite preview"
   },

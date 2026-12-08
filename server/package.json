@@ -14,7 +14,7 @@
   "engines": {
     "node": ">=20.19"
   },
-  "author": "Lucero, Ignacio Tomás — Acosta, Sofía",
+  "author": "Tomas Lucero — Sofia Acosta",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
