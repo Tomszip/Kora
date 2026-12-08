@@ -9,14 +9,20 @@ import { limpiarError, registrarse } from '../store/sesionSlice';
 export default function Registro() {
   const dispatch = useDispatch();
   const navegar = useNavigate();
+  // useSelector lee del store de Redux: "cargando" y "error" los maneja el thunk registrarse.
   const { cargando, error } = useSelector((s) => s.sesion);
   const nombreSitio = useSelector((s) => s.sitio.configuracion?.nombreSitio) || 'Kora';
 
+  // Un solo objeto de estado para los cuatro campos; "confirmar" no se manda al backend.
   const [datos, setDatos] = useState({ nombre: '', email: '', contrasena: '', confirmar: '' });
   const [errorLocal, setErrorLocal] = useState('');
 
+  // El efecto no hace nada al montar: solo devuelve la limpieza, que corre al salir de la pantalla.
+  // Así el error de un registro fallido no aparece después en el login.
   useEffect(() => () => dispatch(limpiarError()), [dispatch]);
 
+  // Un único manejador para todos los inputs: [e.target.name] es una propiedad computada, así que
+  // el atributo name de cada input dice qué campo actualizar. El spread (...datos) copia el resto.
   function cambiar(e) {
     setDatos({ ...datos, [e.target.name]: e.target.value });
   }
@@ -32,11 +38,14 @@ export default function Registro() {
       setErrorLocal('Las contraseñas no coinciden.');
       return;
     }
+    // 72 es el máximo que bcrypt tiene en cuenta: más allá de eso ignoraría los caracteres.
     if (datos.contrasena.length < 6 || datos.contrasena.length > 72) {
       setErrorLocal('La contraseña debe tener entre 6 y 72 caracteres.');
       return;
     }
     try {
+      // unwrap() convierte el resultado del thunk en una promesa normal: si el backend rechaza
+      // el registro, salta al catch. Si sale bien, el token ya quedó guardado en el store.
       await dispatch(registrarse({ nombre: datos.nombre.trim(), email: datos.email.trim(), contrasena: datos.contrasena })).unwrap();
       navegar('/dashboard', { replace: true });
     } catch {
@@ -44,9 +53,12 @@ export default function Registro() {
     }
   }
 
+  // Primero el error de la validación local; si no hay, el que devolvió el backend.
   const mensaje = errorLocal || error;
 
   return (
+    // PanelAcceso es el marco compartido con el login (la animación roja a la izquierda); lo que va
+    // adentro llega como children.
     <PanelAcceso
       titular="Empezá a ordenar tu cartera de clientes."
       bajada="Cargá tus clientes, registrá cada conversación y compartí contenido con el equipo."

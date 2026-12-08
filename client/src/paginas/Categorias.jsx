@@ -5,20 +5,27 @@ import { api, mensajeDeError } from '../api/cliente';
 import { useDatos } from '../hooks/useDatos';
 
 export default function Categorias() {
+  // useDatos (hook propio) hace el GET al montar la pantalla y devuelve la lista, si está cargando
+  // y el error. setDatos deja actualizar la lista a mano después de crear, editar o borrar, sin
+  // volver a pedirla entera al servidor.
   const { datos: categorias, setDatos: setCategorias, cargando, error, setError } = useDatos('/categorias', []);
   // null = cerrado · 'nueva' = alta · objeto = la categoría que se edita
   const [formulario, setFormulario] = useState(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Crear y editar comparten el formulario: el valor de "formulario" dice cuál de los dos es.
   async function guardar(valores) {
-    setGuardando(true);
+    setGuardando(true); // deshabilita el botón para que un doble clic no cree dos categorías
     setError('');
     try {
       if (formulario === 'nueva') {
         const { data } = await api.post('/categorias', valores);
+        // Estado inmutable: se arma un arreglo nuevo (nunca push sobre el actual), así React
+        // detecta el cambio y vuelve a dibujar. Se ordena igual que lo devuelve la API.
         setCategorias((lista) => [...lista, data].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
       } else {
         const { data } = await api.put(`/categorias/${formulario.id}`, valores);
+        // map devuelve un arreglo nuevo con la categoría editada en su lugar.
         setCategorias((lista) => lista.map((c) => (c.id === data.id ? data : c)));
       }
       setFormulario(null);
@@ -29,6 +36,8 @@ export default function Categorias() {
     setGuardando(false);
   }
 
+  // Antes de borrar se avisa cuántos contenidos la usan. En la base, la clave foránea tiene
+  // ON DELETE SET NULL: esos contenidos quedan "sin categoría", no se borran.
   async function eliminar(categoria) {
     const uso = categoria.cantidadContenidos > 0
       ? ` ${categoria.cantidadContenidos} contenido(s) la usan y van a quedar sin categoría (no se borran).`
@@ -57,12 +66,16 @@ export default function Categorias() {
 
       {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
 
+      {/* key distinta por categoría: al pasar de editar una a editar otra, React descarta el
+          formulario anterior y monta uno nuevo con los valores correctos. */}
       {formulario && (
         <FormularioCategoria key={formulario === 'nueva' ? 'nueva' : formulario.id}
           categoria={formulario === 'nueva' ? null : formulario} guardando={guardando}
           alGuardar={guardar} alCancelar={() => setFormulario(null)} />
       )}
 
+      {/* Tres estados posibles: cargando (esqueleto gris), lista vacía (mensaje con sugerencia)
+          o la tabla. En el celular, la clase k-tabla-movil la dibuja como tarjetas. */}
       {cargando ? (
         <div className="card k-skeleton" aria-busy="true" aria-label="Cargando categorías">
           {[1, 2, 3].map((i) => (
@@ -114,13 +127,17 @@ export default function Categorias() {
   );
 }
 
+// Formulario de alta y edición. Recibe la categoría (null si es nueva) y avisa al padre con
+// alGuardar: el componente no habla con la API, eso lo decide la página.
 function FormularioCategoria({ categoria, guardando, alGuardar, alCancelar }) {
+  // Inputs controlados: el valor vive en el estado y cada tecla lo actualiza con onChange.
   const [nombre, setNombre] = useState(categoria?.nombre ?? '');
   const [descripcion, setDescripcion] = useState(categoria?.descripcion ?? '');
   const [error, setError] = useState('');
 
   function enviar(e) {
-    e.preventDefault();
+    e.preventDefault(); // sin esto el navegador recargaría la página al enviar el form
+    // Validación rápida para el usuario; la que vale es la del backend (leerDatos en categorias.controller).
     if (!nombre.trim()) {
       setError('El nombre es obligatorio.');
       return;
@@ -133,6 +150,7 @@ function FormularioCategoria({ categoria, guardando, alGuardar, alCancelar }) {
     <section className="card p-4 mb-4" aria-labelledby="titulo-form-categoria">
       <h2 className="h6 mb-3" id="titulo-form-categoria">{categoria ? 'Editar categoría' : 'Nueva categoría'}</h2>
       {error && <div className="alert alert-danger py-2">{error}</div>}
+      {/* noValidate: los mensajes de error los muestra la app, no los globos del navegador. */}
       <form onSubmit={enviar} noValidate>
         <div className="mb-3">
           <label className="form-label" htmlFor="cat-nombre">Nombre</label>

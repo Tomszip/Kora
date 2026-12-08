@@ -11,11 +11,11 @@ import { formatearFechaHora, inicial } from '../utils/formato';
 
 export default function Usuarios() {
   const dispatch = useDispatch();
-  const yo = useSelector((s) => s.sesion.usuario);
+  const yo = useSelector((s) => s.sesion.usuario); // el admin logueado, para reconocer su propia fila
   const { datos: usuarios, setDatos: setUsuarios, cargando, error, setError } = useDatos('/usuarios', []);
   const [formulario, setFormulario] = useState(null); // null · 'nuevo' · usuario a editar
   const [guardando, setGuardando] = useState(false);
-  const [aviso, setAviso] = useState('');
+  const [aviso, setAviso] = useState(''); // mensaje verde de confirmación (el error va aparte)
   const [filtros, setFiltros] = useState({ texto: '', rol: '', estado: '' });
 
   // Estado derivado: filtros y totales se calculan en cada render a partir de la lista.
@@ -30,6 +30,8 @@ export default function Usuarios() {
     activos: usuarios.filter((u) => u.estado === 'activo').length,
   };
 
+  // Mismo patrón que un formulario: el name del input o select dice qué filtro cambia. Se usa la
+  // forma con función (anterior => ...) porque el nuevo estado depende del anterior.
   function cambiarFiltro(e) {
     setFiltros((anterior) => ({ ...anterior, [e.target.name]: e.target.value }));
   }
@@ -40,6 +42,8 @@ export default function Usuarios() {
     setAviso('');
     try {
       if (formulario === 'nuevo') {
+        // El alta la hace el admin con una contraseña inicial (que el backend guarda con bcrypt);
+        // la cuenta nueva queda arriba de la lista.
         const { data } = await api.post('/usuarios', valores);
         setUsuarios((lista) => [data, ...lista]);
         setAviso(`Se creó la cuenta de ${data.nombre}. Pasale su email y la contraseña inicial.`);
@@ -58,6 +62,8 @@ export default function Usuarios() {
     setGuardando(false);
   }
 
+  // Borrar una cuenta borra en cascada todo lo suyo (clientes, conversaciones, mensajes, contenidos
+  // y lo compartido) y el backend también borra sus archivos del disco. Por eso el aviso es explícito.
   async function eliminar(usuario) {
     const extra = usuario.cantidadContenidos > 0 ? `, sus ${usuario.cantidadContenidos} contenido(s)` : '';
     if (!window.confirm(`¿Eliminar la cuenta de ${usuario.nombre}? Se borran también sus clientes, conversaciones${extra} y archivos. No se puede deshacer.`)) return;
@@ -92,6 +98,7 @@ export default function Usuarios() {
           guardando={guardando} alGuardar={guardar} alCancelar={() => setFormulario(null)} />
       )}
 
+      {/* Totales del panel: salen de la misma lista (estado derivado), sin otro pedido a la API. */}
       <section className="k-stats mb-4" style={{ '--cols': 3 }} aria-label="Resumen de usuarios">
         <div className="k-stat"><p className="k-stat-label">Usuarios</p><p className="k-stat-value k-num">{totales.usuarios}</p><p className="k-stat-note">Cuentas registradas</p></div>
         <div className="k-stat"><p className="k-stat-label">Administradores</p><p className="k-stat-value k-num">{totales.admins}</p><p className="k-stat-note">Con acceso a este panel</p></div>
@@ -204,6 +211,8 @@ export default function Usuarios() {
   );
 }
 
+// Formulario de alta y edición de cuentas. usuario = null es un alta; esYo bloquea rol y estado
+// cuando el admin se edita a sí mismo (el backend igual rechaza ese cambio con 400).
 function FormularioUsuario({ usuario, esYo, guardando, alGuardar, alCancelar }) {
   const [datos, setDatos] = useState({
     nombre: usuario?.nombre ?? '',
@@ -226,6 +235,8 @@ function FormularioUsuario({ usuario, esYo, guardando, alGuardar, alCancelar }) 
     if ((!usuario || datos.contrasena) && (datos.contrasena.length < 6 || datos.contrasena.length > 72)) {
       return setError('La contraseña debe tener entre 6 y 72 caracteres.');
     }
+    // Se arma solo lo que hay que mandar: el estado existe solo al editar (las cuentas nuevas
+    // nacen activas) y la contraseña solo si se escribió una.
     const valores = { nombre: datos.nombre.trim(), email: datos.email.trim(), rol: datos.rol };
     if (usuario) valores.estado = datos.estado;
     if (datos.contrasena) valores.contrasena = datos.contrasena;

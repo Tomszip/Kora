@@ -12,11 +12,14 @@ import PanelCompartir from '../componentes/PanelCompartir';
 import ImagenProtegida from '../componentes/ImagenProtegida';
 import { formatearFechaHora } from '../utils/formato';
 
+// Ícono de Bootstrap Icons según el tipo de contenido (las imágenes muestran su miniatura).
 const ICONOS = { texto: 'bi-file-text', imagen: 'bi-file-image', archivo: 'bi-file-earmark' };
 
 export default function Contenidos() {
   const [parametros, setParametros] = useSearchParams();
+  // Cualquier valor raro en la URL cae en "mios": la pestaña nunca queda en un estado inválido.
   const vista = parametros.get('vista') === 'compartidos' ? 'compartidos' : 'mios';
+  // Cantidad de compartidos sin leer: la mantiene la campana en Redux y se muestra en la pestaña.
   const noLeidos = useSelector((s) => s.campana.noLeidos);
 
   return (
@@ -49,15 +52,19 @@ export default function Contenidos() {
   );
 }
 
+// Pestaña 1: el formulario para subir y la lista de lo que publicó el usuario logueado.
+// No usa useDatos porque necesita dos pedidos a la vez (contenidos y categorías).
 function MisPublicaciones() {
   const [contenidos, setContenidos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
-  const [compartiendoId, setCompartiendoId] = useState(null);
+  const [compartiendoId, setCompartiendoId] = useState(null); // contenido con el panel "Compartir" abierto
 
   useEffect(() => {
+    // AbortController: si el usuario cambia de pestaña antes de que llegue la respuesta, la
+    // limpieza cancela los pedidos y no se intenta actualizar un componente que ya no existe.
     const control = new AbortController();
     const opciones = { signal: control.signal };
     // Promise.all: los dos pedidos salen a la vez y se espera a ambos (como en el dashboard del
@@ -69,18 +76,22 @@ function MisPublicaciones() {
         setCargando(false);
       })
       .catch((err) => {
-        if (err.code === 'ERR_CANCELED') return;
+        if (err.code === 'ERR_CANCELED') return; // cancelado a propósito: no es un error
         setError(mensajeDeError(err, 'No se pudieron cargar tus contenidos.'));
         setCargando(false);
       });
     return () => control.abort();
   }, []);
 
+  // La llama FormularioContenido con un FormData (texto + archivo). axios lo manda como
+  // multipart/form-data, que es lo que espera multer en el backend. Devuelve true o false para que
+  // el formulario sepa si limpiarse o conservar lo que el usuario escribió.
   async function subir(formulario) {
     setError('');
     setAviso('');
     try {
       const { data } = await api.post('/contenidos', formulario);
+      // Recién creado todavía no está compartido con nadie; va primero porque es el más nuevo.
       setContenidos((lista) => [{ ...data, destinatarios: [] }, ...lista]);
       setAviso(`Se subió «${data.titulo}».`);
       return true;
@@ -91,6 +102,8 @@ function MisPublicaciones() {
     }
   }
 
+  // Al borrar, la cascada de la base quita también a quién se compartió, y el backend borra el
+  // archivo del disco.
   async function eliminar(contenido) {
     const extra = contenido.destinatarios?.length ? ' También deja de verlo la gente con la que lo compartiste.' : '';
     if (!window.confirm(`¿Eliminar «${contenido.titulo}»?${extra} No se puede deshacer.`)) return;
@@ -104,6 +117,8 @@ function MisPublicaciones() {
     }
   }
 
+  // La llama PanelCompartir cuando el POST de compartir salió bien (patrón "levantar el estado": el
+  // hijo avisa y el padre, dueño de la lista, la actualiza).
   function compartido(contenido, usuarios) {
     // Se suman los destinatarios nuevos a ese contenido, sin volver a pedir toda la lista.
     setContenidos((lista) => lista.map((c) => (c.id === contenido.id
@@ -143,6 +158,7 @@ function MisPublicaciones() {
                   ? `Compartido con ${c.destinatarios.length} persona${c.destinatarios.length > 1 ? 's' : ''}`
                   : 'Sin compartir'}
                 fecha={c.fechaCreacion}
+                // Botones propios de esta pestaña; en "Compartido conmigo" no hay (no es mío).
                 acciones={(
                   <>
                     <button type="button" className="btn btn-sm btn-light px-2" title="Compartir"
@@ -169,6 +185,7 @@ function MisPublicaciones() {
   );
 }
 
+// Pestaña 2: lo que otros usuarios compartieron conmigo. Solo lectura y descarga.
 function CompartidoConmigo() {
   const dispatch = useDispatch();
   const [compartidos, setCompartidos] = useState([]);
@@ -185,7 +202,7 @@ function CompartidoConmigo() {
         setCargando(false);
         if (data.some((c) => !c.leido)) {
           api.patch('/contenidos/compartidos/leidos')
-            .then(() => dispatch(noLeidosEnCero()))
+            .then(() => dispatch(noLeidosEnCero())) // apaga el número de la campana al instante
             .catch(() => {}); // si falla, la campana sigue encendida y se reintenta la próxima vez
         }
       })
@@ -228,6 +245,8 @@ function ItemContenido({ contenido: c, detalle, fecha, nuevo, acciones }) {
   const [descargando, setDescargando] = useState(false);
   const [error, setError] = useState('');
 
+  // La descarga pasa por la API con el token (descargarContenido arma un blob y lo baja). Un enlace
+  // directo a /uploads no existe: los archivos no se sirven como estáticos, por seguridad.
   async function descargar() {
     setDescargando(true);
     setError('');
@@ -256,6 +275,8 @@ function ItemContenido({ contenido: c, detalle, fecha, nuevo, acciones }) {
           {c.categoria && <span className="k-tag k-tag-neutral">{c.categoria.nombre}</span>}
           {nuevo && <span className="k-tag k-tag-accent">Nuevo</span>}
         </div>
+        {/* pre-wrap respeta los saltos de línea del texto. React escapa el contenido, así que un
+            <script> escrito por el usuario se ve como texto y no se ejecuta. */}
         {c.tipo === 'texto' && (
           <p className="small mb-1 text-break" style={{ whiteSpace: 'pre-wrap' }}>{c.texto}</p>
         )}
@@ -278,6 +299,7 @@ function ItemContenido({ contenido: c, detalle, fecha, nuevo, acciones }) {
   );
 }
 
+// Filas grises animadas mientras llegan los datos: la página no "salta" cuando aparecen.
 function Esqueleto() {
   return (
     <div className="k-skeleton" aria-busy="true" aria-label="Cargando">

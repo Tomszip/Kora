@@ -9,9 +9,12 @@ import { useDatos } from '../hooks/useDatos';
 import ImagenProtegida from '../componentes/ImagenProtegida';
 import { formatearFechaHora, inicial } from '../utils/formato';
 
+// Ícono de Bootstrap Icons según el tipo de contenido (las imágenes muestran su miniatura).
 const ICONOS = { texto: 'bi-file-text', imagen: 'bi-file-image', archivo: 'bi-file-earmark' };
 
 export default function Moderacion() {
+  // useSearchParams lee y escribe la parte "?usuarioId=5" de la URL. Se llega así desde Usuarios
+  // ("3 · ver"); guardar el filtro en la URL permite recargar o compartir el enlace sin perderlo.
   const [parametros, setParametros] = useSearchParams();
   const usuarioId = Number(parametros.get('usuarioId')) || null;
 
@@ -21,8 +24,10 @@ export default function Moderacion() {
   const { datos: contenidos, setDatos: setContenidos, cargando, error, setError } = useDatos(url, []);
 
   const [busqueda, setBusqueda] = useState('');
-  const [estado, setEstado] = useState('');
+  const [estado, setEstado] = useState(''); // '' = todos · 'visible' · 'oculto'
 
+  // Estado derivado: la lista filtrada y el contador de ocultos se calculan en cada render a partir
+  // de la lista y de los filtros. No se guardan en otro useState porque podrían desincronizarse.
   const termino = busqueda.trim().toLowerCase();
   const filtrados = contenidos.filter((c) =>
     (!termino || `${c.titulo} ${c.autor.nombre} ${c.autor.email}`.toLowerCase().includes(termino))
@@ -30,6 +35,8 @@ export default function Moderacion() {
   const ocultos = contenidos.filter((c) => c.estado === 'oculto').length;
   const autorFiltrado = usuarioId ? contenidos[0]?.autor : null;
 
+  // Ocultar / volver a mostrar. Es un PATCH porque cambia un solo campo. La API devuelve el
+  // contenido actualizado y se reemplaza en la lista, sin volver a pedirla.
   async function alternarEstado(contenido) {
     const nuevo = contenido.estado === 'visible' ? 'oculto' : 'visible';
     setError('');
@@ -41,6 +48,8 @@ export default function Moderacion() {
     }
   }
 
+  // Borrar sí es definitivo: el backend borra la fila (y en cascada a quién se compartió) y
+  // también el archivo del disco. Por eso se pide confirmación antes.
   async function eliminar(contenido) {
     if (!window.confirm(`¿Eliminar «${contenido.titulo}» de ${contenido.autor.nombre}? También se borra su archivo. No se puede deshacer.`)) return;
     setError('');
@@ -61,6 +70,8 @@ export default function Moderacion() {
 
       {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
 
+      {/* Aviso del filtro por autor. "Ver todas" vacía los parámetros de la URL, lo que cambia
+          la url del pedido y useDatos vuelve a traer todo. */}
       {usuarioId && (
         <div className="alert alert-secondary py-2 d-flex align-items-center justify-content-between gap-2">
           <span>Mostrando solo las publicaciones de <b>{autorFiltrado?.nombre ?? `el usuario ${usuarioId}`}</b>.</span>
@@ -108,6 +119,7 @@ export default function Moderacion() {
                   <tr key={c.id} className={c.estado === 'oculto' ? 'opacity-75' : ''}>
                     <td className="ps-4 py-3">
                       <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
+                        {/* ImagenProtegida pide la imagen con el token (un <img src> no lo manda). */}
                         {c.tipo === 'imagen'
                           ? <ImagenProtegida contenido={c} className="rounded flex-shrink-0" style={{ width: 36, height: 36 }} />
                           : <div className="k-tile flex-shrink-0" style={{ width: 36, height: 36 }} aria-hidden="true"><i className={`bi ${ICONOS[c.tipo]}`} /></div>}
@@ -134,6 +146,7 @@ export default function Moderacion() {
                     </td>
                     <td className="py-3 text-secondary small text-nowrap d-none d-lg-table-cell">{formatearFechaHora(c.fechaCreacion)}</td>
                     <td className="pe-3 py-3 text-end text-nowrap">
+                      {/* Solo los contenidos con archivo tienen descarga; los de texto no. */}
                       {c.archivoUrl && (
                         <button className="btn btn-sm btn-light px-2" onClick={() => descargarContenido(c).catch(() => setError('No se pudo descargar el archivo.'))}
                           title="Descargar" aria-label={`Descargar ${c.titulo}`}>

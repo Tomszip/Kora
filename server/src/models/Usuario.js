@@ -1,6 +1,11 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../db/conexion');
 
+// Las cuentas del sistema. sequelize.define(nombreDeTabla, columnas, opciones) describe la tabla
+// en JavaScript; el instalador la crea con sync() y los controladores la consultan con findAll,
+// findByPk, create, etc., sin escribir SQL a mano (así tampoco hay riesgo de inyección SQL).
+// Hay dos roles: "admin" (panel de administración) y "usuario". Un usuario "inactivo" no puede
+// iniciar sesión, pero sus datos se conservan.
 const Usuario = sequelize.define(
   'usuarios',
   {

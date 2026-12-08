@@ -27,6 +27,8 @@ test('sin token no se accede', async () => {
   assert.equal((await api.pedir('GET', '/clientes')).estado, 401);
 });
 
+// Se mandan usuarioId e id inventados para intentar asignarle el cliente a otro usuario
+// ("mass assignment"). El backend los ignora: el dueño siempre sale del token.
 test('alta mínima: estado "nuevo" y opcionales en null; el dueño sale del token', async () => {
   const { estado, cuerpo } = await api.pedir('POST', '/clientes', {
     token: tokenA,
@@ -55,6 +57,9 @@ test('alta completa: normaliza estado, redondea el valor y recorta espacios', as
   assert.equal(cuerpo.ubicacion, 'CABA');
 });
 
+// Una tabla de casos: cada entrada es un cuerpo inválido distinto, y el nombre del caso aparece en
+// el mensaje si alguno no da 400. "a@b.c" pasa la validación del controlador pero no la del modelo
+// (validate: isEmail): prueba que la segunda barrera también responde 400 y no 500.
 test('alta: rechaza cada dato inválido con 400', async () => {
   const casos = {
     'falta empresa': { ...clienteBase, empresa: '' },
@@ -87,6 +92,8 @@ test('listar y obtener', async () => {
   assert.equal((await api.pedir('GET', '/clientes/99999999', { token: tokenA })).estado, 404);
 });
 
+// 404 y no 403: para el usuario B, el cliente de A directamente "no existe". Así ni siquiera
+// puede saber qué ids están ocupados.
 test('un usuario no puede ver, editar ni borrar clientes de otro', async () => {
   assert.equal((await api.pedir('GET', '/clientes', { token: tokenB })).cuerpo.length, 0);
   assert.equal((await api.pedir('GET', `/clientes/${idAna}`, { token: tokenB })).estado, 404);

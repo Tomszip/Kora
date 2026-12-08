@@ -1,6 +1,8 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../db/conexion');
 
+// Cada mensaje de una conversación con un cliente. Se borran en cascada con su conversación
+// (Conversacion.hasMany(Mensaje) con onDelete CASCADE, en models/index.js).
 const Mensaje = sequelize.define('mensajes', {
   id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
   conversacionId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
