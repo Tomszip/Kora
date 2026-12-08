@@ -92,7 +92,7 @@ export default function Moderacion() {
       ) : (
         <div className="card overflow-hidden">
           <div className="table-responsive">
-            <table className="table table-hover k-tabla k-tabla-fija align-middle mb-0">
+            <table className="table k-tabla k-tabla-fija align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   <th className="ps-4 py-3" scope="col">Publicación</th>

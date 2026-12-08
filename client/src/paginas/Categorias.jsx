@@ -78,7 +78,7 @@ export default function Categorias() {
       ) : (
         <div className="card overflow-hidden">
           <div className="table-responsive">
-            <table className="table table-hover k-tabla align-middle mb-0">
+            <table className="table k-tabla align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   <th className="ps-4 py-3" scope="col">Nombre</th>
