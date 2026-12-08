@@ -403,7 +403,7 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 | **Usuarios (admin)** <br><img src="docs/capturas/06-usuarios.jpg" width="400"> | **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> |
 | **Configuración** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> | **Tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> |
 
-<p align="center"><b>En el celular</b><br><img src="docs/capturas/10-celular.jpg" width="260"></p>
+<p align="center"><b>En el celular</b><br><img src="docs/capturas/10-celular.jpg" width="520"></p>
 
 ---
 
