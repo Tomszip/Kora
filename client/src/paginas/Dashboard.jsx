@@ -136,9 +136,9 @@ function Contenido({ datos }) {
       <div className="row g-3">
         <div className="col-12 col-lg-7">
           <section className="card h-100">
-            <div className="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+            <div className="card-header bg-white d-flex justify-content-between align-items-center gap-2 py-3 px-4">
               <h2 className="h6 mb-0">Actividad reciente</h2>
-              <Link to="/conversaciones" className="small">Ver conversaciones</Link>
+              <Link to="/conversaciones" className="small text-nowrap">Ver conversaciones</Link>
             </div>
 
             {actividad.length > 0 ? (
@@ -177,9 +177,9 @@ function Contenido({ datos }) {
 
         <div className="col-12 col-lg-5">
           <section className="card h-100">
-            <div className="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+            <div className="card-header bg-white d-flex justify-content-between align-items-center gap-2 py-3 px-4">
               <h2 className="h6 mb-0">Últimos archivos subidos</h2>
-              <Link to="/contenidos" className="small">Ver todos</Link>
+              <Link to="/contenidos" className="small text-nowrap">Ver todos</Link>
             </div>
 
             {archivos.length > 0 ? (

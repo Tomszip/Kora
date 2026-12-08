@@ -54,6 +54,23 @@ export default function Conversaciones() {
   // cuando la lista cambia (estado nuevo, último mensaje), el panel ve el dato actualizado.
   const elegida = conversaciones.find((c) => c.id === elegidaId) ?? null;
 
+  // En celular las columnas se apilan: el chat queda debajo de la lista. Al tocar una
+  // conversación, la página baja sola hasta el chat. Se marca en el clic y se hace en el efecto,
+  // porque recién después de dibujar existe el chat al que hay que bajar.
+  const columnaChat = useRef(null);
+  const bajarAlChat = useRef(false);
+  function elegir(id) {
+    bajarAlChat.current = true;
+    setElegidaId(id);
+  }
+  useEffect(() => {
+    if (!bajarAlChat.current) return;
+    bajarAlChat.current = false;
+    if (window.matchMedia('(max-width: 991.98px)').matches) {
+      columnaChat.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [elegidaId]);
+
   const termino = busqueda.trim().toLowerCase();
   const filtradas = termino
     ? conversaciones.filter((c) => `${c.cliente.nombre} ${c.cliente.empresa}`.toLowerCase().includes(termino))
@@ -91,7 +108,7 @@ export default function Conversaciones() {
       // la conversación, así que alcanza con agregarla si no estaba y elegirla.
       const { data } = await api.post('/conversaciones', { clienteId });
       setConversaciones((lista) => (lista.some((c) => c.id === data.id) ? lista : ordenar([data, ...lista])));
-      setElegidaId(data.id);
+      elegir(data.id);
       setMostrandoSelector(false);
       setBusqueda('');
     } catch (err) {
@@ -146,7 +163,7 @@ export default function Conversaciones() {
               <div className="overflow-y-auto flex-grow-1">
                 {filtradas.map((c) => (
                   <ItemConversacion key={c.id} conversacion={c} elegida={c.id === elegidaId}
-                    alElegir={() => setElegidaId(c.id)} />
+                    alElegir={() => elegir(c.id)} />
                 ))}
                 {filtradas.length === 0 && (
                   <p className="text-secondary small text-center p-4 mb-0">
@@ -161,7 +178,8 @@ export default function Conversaciones() {
         </div>
 
         {/* Columna 2: el chat */}
-        <div className="col-12 col-lg-8 col-xl-6 d-flex flex-column conv-alto conv-chat">
+        <div ref={columnaChat}
+          className={`col-12 col-lg-8 col-xl-6 d-flex flex-column conv-alto conv-chat ${elegida ? '' : 'conv-vacia'}`}>
           <div className="card h-100 d-flex flex-column overflow-hidden">
             {elegida ? (
               // key = id: al elegir otra conversación, React descarta el panel anterior (con sus
@@ -179,7 +197,7 @@ export default function Conversaciones() {
         </div>
 
         {/* Columna 3: datos del cliente */}
-        <div className="col-12 col-xl-3 d-flex flex-column conv-info">
+        <div className={`col-12 col-xl-3 d-flex flex-column conv-info ${elegida ? '' : 'conv-vacia'}`}>
           <div className="card h-100 overflow-y-auto">
             {elegida ? (
               <InfoCliente cliente={elegida.cliente} />

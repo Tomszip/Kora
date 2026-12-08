@@ -65,7 +65,7 @@ export default function Login() {
         <div>
           <label className="form-label" htmlFor="login-contrasena">Contraseña</label>
           <input id="login-contrasena" name="contrasena" type="password" className="form-control" value={datos.contrasena}
-            onChange={cambiar} placeholder="••••••••" autoComplete="current-password" />
+            onChange={cambiar} placeholder="Tu contraseña" autoComplete="current-password" />
         </div>
         <button type="submit" className="btn btn-dark w-100 py-2" disabled={cargando}>
           {cargando && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}

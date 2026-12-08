@@ -60,6 +60,10 @@
 @media (max-width: 991.98px) {
   .conv-alto { height: auto; min-height: 0; }
   .conv-alto.conv-chat { height: 70vh; }
+  /* Sin conversación elegida no se muestran el chat ni los datos vacíos: solo la lista. */
+  .conv-vacia { display: none !important; }
+  /* Al bajar hasta el chat, que no quede tapado por la barra superior fija. */
+  .conv-chat { scroll-margin-top: 76px; }
 }
 .overflow-y-auto { overflow-y: auto; }
 

@@ -1,5 +1,10 @@
-// Menú lateral. Recibe por props si está contraído y qué hacer al alternarlo; el resto (usuario,
-// nombre del sitio) lo lee de Redux.
+// Menú lateral. Recibe por props cómo mostrarse; el resto (usuario, nombre del sitio) lo lee de Redux.
+//
+// Dos modos:
+// - Escritorio: riel fijo a la izquierda, que se puede contraer a solo íconos (contraido/alAlternar).
+// - Celular (movil): panel que entra desde la izquierda tapando la pantalla. Está oculto hasta que
+//   se toca el botón ☰ de la barra superior (abierto), y se cierra con la X, tocando afuera, con
+//   Escape o al elegir una opción (alCerrar).
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cerrarSesion } from '../store/sesionSlice';
@@ -28,7 +33,7 @@ const GRUPO_CUENTA = {
   items: [{ texto: 'Configuración', icono: 'bi-gear', ruta: '/configuracion' }],
 };
 
-export default function Sidebar({ contraido, alAlternar }) {
+export default function Sidebar({ contraido, alAlternar, movil = false, abierto = false, alCerrar }) {
   const dispatch = useDispatch();
   const navegar = useNavigate();
   const { pathname } = useLocation();
@@ -47,8 +52,18 @@ export default function Sidebar({ contraido, alAlternar }) {
     navegar('/login', { replace: true });
   }
 
+  // En el celular, elegir una opción también cierra el panel (si no, taparía la pantalla elegida).
+  function ir(ruta) {
+    navegar(ruta);
+    if (movil) alCerrar();
+  }
+
+  const clases = ['k-aside', contraido && 'collapsed', movil && 'movil', movil && abierto && 'abierto'].filter(Boolean).join(' ');
+
   return (
-    <aside className={`k-aside ${contraido ? 'collapsed' : ''}`} aria-label="Menú principal">
+    // inert: cerrado en el celular, el panel queda fuera de la pantalla y además no se puede llegar a
+    // sus botones con el teclado ni con un lector de pantalla.
+    <aside className={clases} aria-label="Menú principal" inert={movil && !abierto}>
       {/* Con el menú abierto la flecha va al final de la fila; cerrado no hay lugar, y el logo
           mismo pasa a ser el botón para abrirlo. */}
       <div
@@ -56,24 +71,25 @@ export default function Sidebar({ contraido, alAlternar }) {
         style={{ minWidth: 0 }}
       >
         {contraido ? (
-          // Sin alAlternar (en el celular) el logo es solo un logo, no un botón.
-          alAlternar ? (
-            <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
-              <span className="k-logo-letra">{inicialSitio}</span>
-              <i className="bi bi-chevron-right k-logo-flecha" />
-            </button>
-          ) : (
-            <div className="k-logo" title={nombreSitio}>{inicialSitio}</div>
-          )
+          <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
+            <span className="k-logo-letra">{inicialSitio}</span>
+            <i className="bi bi-chevron-right k-logo-flecha" />
+          </button>
         ) : (
           <>
             <div className="k-logo">{inicialSitio}</div>
             <span className="flex-grow-1 text-truncate" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
               {nombreSitio}
             </span>
-            <button className="k-rail-toggle" onClick={alAlternar} title="Contraer menú" aria-label="Contraer menú">
-              <i className="bi bi-chevron-left" style={{ fontSize: 13 }} />
-            </button>
+            {movil ? (
+              <button className="k-rail-toggle" onClick={alCerrar} title="Cerrar menú" aria-label="Cerrar menú">
+                <i className="bi bi-x-lg" style={{ fontSize: 14 }} />
+              </button>
+            ) : (
+              <button className="k-rail-toggle" onClick={alAlternar} title="Contraer menú" aria-label="Contraer menú">
+                <i className="bi bi-chevron-left" style={{ fontSize: 13 }} />
+              </button>
+            )}
           </>
         )}
       </div>
@@ -91,7 +107,7 @@ export default function Sidebar({ contraido, alAlternar }) {
                   key={item.ruta}
                   className={`k-nav-btn ${activo ? 'active' : ''}`}
                   aria-current={activo ? 'page' : undefined}
-                  onClick={() => navegar(item.ruta)}
+                  onClick={() => ir(item.ruta)}
                   title={item.texto}
                 >
                   <span className="k-nav-chip"><i className={`bi ${item.icono}`} /></span>

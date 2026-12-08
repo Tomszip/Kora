@@ -15,7 +15,7 @@ const TIPOS = {
   usuario: { etiqueta: 'Usuario', icono: 'bi-person-gear', ruta: '/usuarios' },
 };
 
-export default function Navbar() {
+export default function Navbar({ alAbrirMenu = null }) {
   const dispatch = useDispatch();
   const navegar = useNavigate();
   const { pathname } = useLocation();
@@ -100,6 +100,13 @@ export default function Navbar() {
 
   return (
     <header className="k-topbar">
+      {/* Solo en el celular: abre el menú, que ahí vive escondido para dejarle el ancho al contenido. */}
+      {alAbrirMenu && (
+        <button type="button" className="btn btn-light px-2 flex-shrink-0" onClick={alAbrirMenu}
+          title="Abrir menú" aria-label="Abrir menú">
+          <i className="bi bi-list" style={{ fontSize: 20, lineHeight: 1 }} />
+        </button>
+      )}
       <div ref={cajaRef} className={`k-search k-search-topbar ${mostrarPanel ? 'abierto' : ''}`}>
         <i className="bi bi-search k-search-icono" />
         {/* Input "controlado": su valor sale del estado y cada tecla actualiza el estado. Es el
@@ -107,7 +114,7 @@ export default function Navbar() {
         <input
           type="text"
           className="k-search-input"
-          placeholder="Buscar clientes, contenidos..."
+          placeholder={alAbrirMenu ? 'Buscar…' : 'Buscar clientes, contenidos...'}
           aria-label="Buscar"
           value={termino}
           onChange={(e) => {

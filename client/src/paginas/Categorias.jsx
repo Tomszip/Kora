@@ -78,7 +78,7 @@ export default function Categorias() {
       ) : (
         <div className="card overflow-hidden">
           <div className="table-responsive">
-            <table className="table k-tabla align-middle mb-0">
+            <table className="table k-tabla k-tabla-movil align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   <th className="ps-4 py-3" scope="col">Nombre</th>
@@ -91,8 +91,8 @@ export default function Categorias() {
                 {categorias.map((c) => (
                   <tr key={c.id}>
                     <td className="ps-4 py-3 fw-medium text-dark">{c.nombre}</td>
-                    <td className="py-3 text-secondary small">{c.descripcion || '—'}</td>
-                    <td className="py-3 text-end k-num">{c.cantidadContenidos}</td>
+                    <td className="py-3 text-secondary small k-celda-ancha">{c.descripcion || '—'}</td>
+                    <td className="py-3 text-end k-num" data-label="Contenidos">{c.cantidadContenidos}</td>
                     <td className="pe-3 py-3 text-end text-nowrap">
                       <button className="btn btn-sm btn-light px-2" onClick={() => setFormulario(c)}
                         title={`Editar ${c.nombre}`} aria-label={`Editar ${c.nombre}`}>

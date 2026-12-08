@@ -1,7 +1,7 @@
 // Marco de todas las pantallas con sesión: menú lateral, barra superior y la página del momento.
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../componentes/Sidebar';
 import Navbar from '../componentes/Navbar';
 import { cargarMiTema } from '../store/sitioSlice';
@@ -15,22 +15,40 @@ export default function MainLayout() {
   // el padre lo guarda y se lo pasa a los hijos por props.
   const [menuContraido, setMenuContraido] = useState(false);
 
-  // En el celular el menú va siempre contraído (no hay lugar para abrirlo) y no se ofrece el botón
-  // para expandirlo: un botón que no hace nada confunde. Es un dato derivado: no se guarda.
+  // En el celular el menú no ocupa lugar fijo: es un panel que se abre con el botón ☰ de la barra
+  // superior. Ahí "contraído" no aplica (el panel muestra los textos completos).
   const angosta = usePantallaAngosta();
-  const contraido = angosta || menuContraido;
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const contraido = !angosta && menuContraido;
+  const cerrarMenuMovil = () => setMenuMovilAbierto(false);
 
-  // Al entrar con sesión se pide el tema personal (necesita token, por eso no se pide al arrancar).
+  // Si se pasa a pantalla ancha (o cambia la página por otro camino, como el buscador) el panel se
+  // cierra solo, para no quedar abierto tapando todo.
+  const { pathname } = useLocation();
   useEffect(() => {
-    dispatch(cargarMiTema());
-  }, [dispatch]);
+    setMenuMovilAbierto(false);
+  }, [angosta, pathname]);
+
+  // Escape cierra el panel. El listener se agrega solo mientras está abierto y se saca al cerrarlo.
+  useEffect(() => {
+    if (!menuMovilAbierto) return;
+    const alTeclear = (e) => { if (e.key === 'Escape') setMenuMovilAbierto(false); };
+    document.addEventListener('keydown', alTeclear);
+    return () => document.removeEventListener('keydown', alTeclear);
+  }, [menuMovilAbierto]);
 
   return (
     <div className="k-shell">
       {/* El hijo no cambia el estado directamente: llama a la función que recibió por props. */}
-      <Sidebar contraido={contraido} alAlternar={angosta ? null : () => setMenuContraido((c) => !c)} />
+      <Sidebar contraido={contraido} alAlternar={() => setMenuContraido((c) => !c)}
+        movil={angosta} abierto={menuMovilAbierto} alCerrar={cerrarMenuMovil} />
+      {/* Fondo oscuro detrás del panel en el celular: tocarlo cierra el menú. Es un <button> (y no
+          un <div> con onClick) para que también funcione con teclado y lector de pantalla. */}
+      {angosta && menuMovilAbierto && (
+        <button type="button" className="k-menu-fondo" onClick={cerrarMenuMovil} aria-label="Cerrar menú" tabIndex={-1} />
+      )}
       <div className={`k-main ${contraido ? 'collapsed' : ''}`}>
-        <Navbar />
+        <Navbar alAbrirMenu={angosta ? () => setMenuMovilAbierto(true) : null} />
         <main className="k-page">
           <Outlet />
         </main>

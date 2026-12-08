@@ -92,7 +92,7 @@ export default function Moderacion() {
       ) : (
         <div className="card overflow-hidden">
           <div className="table-responsive">
-            <table className="table k-tabla k-tabla-fija align-middle mb-0">
+            <table className="table k-tabla k-tabla-fija k-tabla-movil align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   <th className="ps-4 py-3" scope="col">Publicación</th>
@@ -117,7 +117,7 @@ export default function Moderacion() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3">
+                    <td className="py-3 k-celda-ancha">
                       <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
                         <div className="k-avatar flex-shrink-0" style={{ width: 28, height: 28, fontSize: 11 }} aria-hidden="true">{inicial(c.autor.nombre)}</div>
                         <div style={{ minWidth: 0 }}>

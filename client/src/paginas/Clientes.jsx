@@ -173,7 +173,7 @@ function TablaClientes({ clientes, alEditar, alEliminar }) {
   return (
     <div className="card overflow-hidden">
       <div className="table-responsive">
-        <table className="table k-tabla k-tabla-fija align-middle mb-0">
+        <table className="table k-tabla k-tabla-fija k-tabla-movil align-middle mb-0">
           <thead className="table-light">
             <tr>
               <th className="ps-4 py-3" scope="col">Cliente</th>
@@ -198,14 +198,14 @@ function TablaClientes({ clientes, alEditar, alEliminar }) {
                     </div>
                   </div>
                 </td>
-                <td className="py-3">
+                <td className="py-3 k-celda-ancha">
                   <p className="mb-0 small text-dark text-truncate" title={c.email}>{c.email}</p>
                   <p className="mb-0 small text-secondary">{c.telefono}</p>
                 </td>
                 <td className="py-3">
                   <span className={`badge-${c.estado}`}>{TEXTO_ESTADO[c.estado]}</span>
                 </td>
-                <td className="py-3 text-end k-num text-nowrap">
+                <td className="py-3 text-end k-num text-nowrap" data-label="Valor">
                   {c.valorNegocios !== null
                     ? formatearMoneda(c.valorNegocios)
                     : <span className="text-secondary" title="Sin valor cargado">—</span>}

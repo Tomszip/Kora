@@ -287,6 +287,41 @@ button, .btn, [role="button"], .k-nav-btn {
 .k-tabla-fija { table-layout: fixed; width: 100%; min-width: 680px; }
 .k-tabla-fija > tbody > tr > td:not(:last-child) { overflow: hidden; }
 
+/* Tablas en celular (hasta 576 px): cada fila pasa a ser una tarjeta en
+   vez de obligar a desplazarse de costado.
+   - Se esconde el encabezado y la fila se vuelve flex con salto de línea.
+   - Primera línea: la celda principal (nombre) a la izquierda y las
+     acciones a la derecha; el ::after de la fila (de ancho 100%) fuerza el
+     salto antes del resto de las celdas.
+   - El resto de las celdas va debajo como "chips"; las que llevan
+     .k-celda-ancha (contacto, autor, descripción) ocupan la línea entera.
+   - data-label pone el nombre de la columna cuando el dato solo no se
+     entiende (por ejemplo, un número). */
+@media (max-width: 576px) {
+  .k-tabla-movil, .k-tabla-movil > tbody { display: block; min-width: 0; }
+  .k-tabla-movil > thead { display: none; }
+  .k-tabla-movil > tbody > tr {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 6px 14px; padding: 12px 16px;
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+  }
+  .k-tabla-movil > tbody > tr:last-child { border-bottom: 0; }
+  .k-tabla-movil > tbody > tr::after { content: ''; flex-basis: 100%; order: 1; height: 0; margin-top: -6px; }
+  .k-tabla-movil > tbody > tr > td {
+    display: block; order: 2; flex: 0 1 auto; min-width: 0;
+    padding: 0 !important; border: 0; text-align: left !important;
+  }
+  .k-tabla-movil > tbody > tr > td:first-child { order: 0; flex: 1 1 0; }
+  .k-tabla-movil > :not(caption) > tr > td:last-child {
+    order: 0; flex: none; position: static; box-shadow: none; background: transparent;
+  }
+  .k-tabla-movil > tbody > tr > td.k-celda-ancha { flex: 1 1 100%; }
+  .k-tabla-movil td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--ink4); font-size: var(--fs-sm); font-family: var(--bs-body-font-family);
+  }
+}
+
 /* Botones.
    - El color del fondo cambia con 'ease' (es un cambio de color, no un
      movimiento), y la escala al presionar con la curva de salida.
@@ -632,7 +667,7 @@ textarea.form-control {
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 /* ── 7. Estructura de la aplicación ──────────────────────────────────────── */
-.k-shell { min-height: 100vh; background: var(--bg); }
+.k-shell { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
 
 .k-aside {
   position: fixed;
@@ -660,10 +695,41 @@ textarea.form-control {
 }
 .k-main.collapsed { margin-left: var(--sidebarRail); }
 
+/* Celular: el menú no ocupa lugar fijo. Es un panel que entra desde la
+   izquierda por encima del contenido (botón ☰ de la barra superior), con un
+   fondo oscuro detrás que lo cierra al tocarlo. Así el contenido usa todo el
+   ancho de la pantalla. */
 @media (max-width: 768px) {
   .k-main,
-  .k-main.collapsed { margin-left: var(--sidebarRail); }
-  .k-aside { width: var(--sidebarRail); }
+  .k-main.collapsed { margin-left: 0; }
+  .k-aside.movil {
+    width: min(280px, 82vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms var(--ease-out), visibility 0s linear 200ms;
+    z-index: 1050;
+  }
+  .k-aside.movil.abierto {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms var(--ease-out), visibility 0s;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .25);
+  }
+  .k-menu-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 1045;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, .4);
+  }
+  /* Menos margen alrededor de las páginas y de la barra superior. Se cambia
+     la variable (y no .k-page) porque esa regla viene más abajo y ganaría. */
+  .k-shell { --pad: 14px; }
+  .k-topbar { gap: 8px; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .k-aside.movil, .k-aside.movil.abierto { transition: none; }
 }
 
 /* Sin animación de entrada: en una herramienta se navega decenas de veces
@@ -1044,7 +1110,10 @@ textarea.form-control {
    marca: se conserva la identidad sin empujar el formulario fuera de
    vista. */
 @media (max-width: 860px) {
-  .k-auth { grid-template-columns: 1fr; }
+  /* auto 1fr: la franja mide lo que su contenido y todo el alto que sobra va
+     al formulario, que arranca arriba en vez de flotar en el medio. */
+  .k-auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .k-auth-form { align-items: flex-start; padding: 36px 24px; }
   .k-auth-panel { padding: 20px 24px; }
   .k-auth-panel .k-auth-cuerpo,
   .k-auth-panel .k-auth-foot { display: none; }
