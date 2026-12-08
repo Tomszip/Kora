@@ -56,10 +56,15 @@ export default function Sidebar({ contraido, alAlternar }) {
         style={{ minWidth: 0 }}
       >
         {contraido ? (
-          <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
-            <span className="k-logo-letra">{inicialSitio}</span>
-            <i className="bi bi-chevron-right k-logo-flecha" />
-          </button>
+          // Sin alAlternar (en el celular) el logo es solo un logo, no un botón.
+          alAlternar ? (
+            <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
+              <span className="k-logo-letra">{inicialSitio}</span>
+              <i className="bi bi-chevron-right k-logo-flecha" />
+            </button>
+          ) : (
+            <div className="k-logo" title={nombreSitio}>{inicialSitio}</div>
+          )
         ) : (
           <>
             <div className="k-logo">{inicialSitio}</div>

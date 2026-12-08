@@ -12,7 +12,7 @@
     "test": "node --test --test-concurrency=1 \"pruebas/*.prueba.js\""
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19"
   },
   "author": "Lucero, Ignacio Tomás — Acosta, Sofía",
   "license": "ISC",

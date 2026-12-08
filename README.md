@@ -1,0 +1,440 @@
+# Kora — Gestor de Clientes (PW2)
+
+## Carátula
+
+- **Autores:** Lucero, Ignacio Tomás — Acosta, Sofía
+- **Materia:** Programación Web 2
+- **Institución:** UCES – Tecnicatura en Programación de Sistemas
+- **Fecha de presentación:** diciembre de 2026
+- **Repositorio:** https://github.com/Tomszip/Kora
+
+<p align="center"><img src="docs/capturas/01-dashboard.jpg" alt="Dashboard de Kora" width="820"></p>
+
+---
+
+## Índice
+
+1. [Presentación del sistema](#1-presentación-del-sistema)
+2. [Arquitectura y tecnologías](#2-arquitectura-y-tecnologías)
+3. [Modelo de datos](#3-modelo-de-datos)
+4. [Funcionalidades](#4-funcionalidades)
+5. [Seguridad](#5-seguridad)
+6. [API del backend](#6-api-del-backend)
+7. [Bibliotecas de terceros](#7-bibliotecas-de-terceros)
+8. [Manual de instalación (desde cero en otra PC)](#8-manual-de-instalación-desde-cero-en-otra-pc)
+9. [Manual de uso](#9-manual-de-uso)
+10. [Capturas de pantalla](#10-capturas-de-pantalla)
+11. [Estructura del proyecto](#11-estructura-del-proyecto)
+12. [Pruebas](#12-pruebas)
+
+---
+
+## 1. Presentación del sistema
+
+**Kora** es un CRM (gestor de relación con clientes). Es el trabajo final de Programación Web 1 (PHP + Angular) **reescrito para Programación Web 2** con Node.js, Express, Sequelize y React.
+
+Cualquier usuario registrado puede:
+
+- llevar su **cartera de clientes**;
+- registrar las **conversaciones** con cada cliente, como un chat;
+- **subir contenido** (textos, imágenes y archivos) y **compartirlo con otros usuarios**, que busca por nombre o email. Quien lo recibe ve una campana con los nuevos.
+
+El **administrador** además:
+
+- hace el **ABM de usuarios** (alta, edición, rol, activación y baja);
+- gestiona las **categorías** de contenido;
+- **modera las publicaciones** de todos (ocultar, mostrar, eliminar);
+- define el **nombre del sitio** y el **estilo por defecto**. Cada usuario puede además elegir su propio estilo.
+
+---
+
+## 2. Arquitectura y tecnologías
+
+Dos aplicaciones independientes que se comunican por HTTP con JSON:
+
+```mermaid
+flowchart LR
+  subgraph Navegador
+    R["React 19 (SPA)<br/>Redux Toolkit · React Router<br/>axios · Bootstrap"]
+  end
+  subgraph "Servidor Node.js"
+    E["Express 5<br/>rutas → middlewares → controladores"]
+    S["Sequelize (ORM)"]
+    U[("server/uploads<br/>archivos subidos")]
+  end
+  DB[("MySQL / MariaDB<br/>(XAMPP)")]
+  R -- "HTTP + JSON<br/>Authorization: Bearer JWT" --> E
+  E --> S --> DB
+  E --> U
+```
+
+| Parte | Carpeta | Tecnologías | Puerto |
+|---|---|---|---|
+| **Frontend** | `client/` | React 19 con Vite, Redux Toolkit, React Router, axios, Bootstrap 5 | 5173 |
+| **Backend (API REST)** | `server/` | Node.js, Express 5, Sequelize + mysql2, JWT, bcrypt, multer | 3000 |
+| **Base de datos** | — | MySQL / MariaDB (la de XAMPP) | 3306 |
+
+**Cómo viaja un pedido**, por ejemplo al iniciar sesión y después pedir los clientes:
+
+```mermaid
+sequenceDiagram
+  actor U as Usuario
+  participant R as React (Redux + axios)
+  participant A as API Express
+  participant D as MySQL
+  U->>R: email y contraseña
+  R->>A: POST /api/auth/login
+  A->>D: busca el usuario (Sequelize)
+  A->>A: compara con bcrypt y firma un JWT
+  A-->>R: { token, usuario }
+  R->>R: guarda la sesión en Redux y localStorage
+  U->>R: entra a Clientes
+  R->>A: GET /api/clientes + Authorization: Bearer token
+  A->>A: middleware: verifica el JWT y relee el usuario
+  A->>D: SELECT ... WHERE usuario_id = ?
+  A-->>R: [ clientes ]
+  R-->>U: dibuja la tabla
+```
+
+Cambios principales respecto de PW1:
+
+| | PW1 | PW2 |
+|---|---|---|
+| Backend | PHP nativo | Node.js + Express |
+| Acceso a datos | SQL a mano con PDO | Sequelize (ORM), con modelos y asociaciones |
+| Sesión | Token guardado en una tabla | **JWT** firmado; no se guarda en la base |
+| Frontend | Angular | **React** + **Redux** |
+| Instalador | Página web en PHP | Script de consola: `npm run instalar` |
+| Configuración | `config.php` | `.env` con dotenv, fuera de git |
+
+---
+
+## 3. Modelo de datos
+
+8 tablas, definidas como modelos de Sequelize en `server/src/models/`. El instalador las crea solo.
+
+```mermaid
+erDiagram
+  usuarios ||--o{ clientes : "tiene"
+  clientes ||--o{ conversaciones : "tiene"
+  conversaciones ||--o{ mensajes : "contiene"
+  usuarios ||--o{ contenidos : "sube"
+  categorias |o--o{ contenidos : "clasifica"
+  contenidos ||--o{ contenidos_compartidos : "se comparte"
+  usuarios ||--o{ contenidos_compartidos : "recibe"
+  temas |o--o{ usuarios : "tema personal"
+  temas ||--|| configuracion : "tema del sitio"
+```
+
+| Tabla | Para qué sirve |
+|---|---|
+| `usuarios` | Cuentas: rol (`admin` / `usuario`), estado (`activo` / `inactivo`), contraseña con hash bcrypt y tema personal (`NULL` = usa el del sitio). |
+| `clientes` | Cartera de cada usuario: contacto, empresa, estado, valor de negocios, último contacto. |
+| `conversaciones` | Registro de lo hablado con cada cliente, con estado `nuevo` / `en-curso` / `cerrado`. |
+| `mensajes` | Los mensajes de cada conversación. |
+| `categorias` | Categorías de contenido. Las administra el admin; el instalador crea Precios, Marketing y Documentos. |
+| `contenidos` | Publicaciones de texto, imagen o archivo, con estado `visible` / `oculto` para la moderación. |
+| `contenidos_compartidos` | Relación N:M entre contenido y destinatario. La columna `leido` alimenta la campana. |
+| `temas` / `configuracion` | Los 3 estilos (Claro, Oscuro, Alto contraste) y la fila única con el nombre y el tema del sitio. |
+
+Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes y contenidos, y también los archivos del disco. Al borrar una categoría, sus contenidos quedan sin categoría: no se borran.
+
+---
+
+## 4. Funcionalidades
+
+| Pantalla | Quién | Qué permite |
+|---|---|---|
+| Login / Registro | Todos | Crear cuenta e iniciar sesión. |
+| Dashboard | Todos | Métricas propias, actividad reciente con enlaces y últimos archivos. |
+| Clientes | Todos | ABM de la cartera propia, con buscador y estados. |
+| Conversaciones | Todos | Chat por cliente: Enter envía y Shift+Enter baja de línea. Estados nuevo, en curso y cerrado (cerrado no acepta mensajes). |
+| Mis Contenidos | Todos | Subir texto, imagen o archivo, con categoría. Compartir buscando usuarios. Pestaña "Compartido conmigo" y descarga. |
+| Campana y buscador | Todos | La campana cuenta lo compartido sin leer. El buscador encuentra clientes, contenidos y, si sos admin, usuarios. |
+| Usuarios | Admin | ABM con filtros por rol y estado. Desactivar corta la sesión enseguida. |
+| Categorías | Admin | ABM. No permite nombres repetidos. |
+| Moderación | Admin | Todas las publicaciones, con filtros. Ocultar y mostrar (reversible) o eliminar. |
+| Configuración | Todos / Admin | Tema personal. El admin cambia también el nombre y el tema del sitio. |
+
+---
+
+## 5. Seguridad
+
+- **Contraseñas** guardadas con **bcrypt** (hash con sal). Nunca se devuelven ni se guardan en texto plano.
+- **JWT** firmado con un secreto aleatorio que genera el instalador. Si alguien modifica el token, la firma no coincide y el backend responde 401.
+- En **cada pedido** el backend relee el usuario: si fue desactivado o borrado, la sesión se corta aunque el token siga vigente.
+- **Permisos en el backend**, no solo en la pantalla:
+  - `requerirAutenticacion` responde 401 sin token;
+  - `requerirAdmin` responde 403 si no sos admin;
+  - los recursos de otro usuario responden 404, así no se revela que existen.
+- **Validación** de todos los datos en el backend: tipos, largos, ids y valores permitidos. El admin no puede quitarse el rol ni borrarse a sí mismo, para que el sitio nunca quede sin administrador.
+- **Archivos:**
+  - límite de 10 MB y lista de extensiones permitidas;
+  - el backend verifica los primeros bytes del archivo (*magic number*): un PDF renombrado a `.jpg` se rechaza;
+  - se guardan con un nombre aleatorio y **solo se entregan con token** a quien tiene permiso (autor, destinatario o admin).
+- **Sin inyección SQL:** Sequelize arma las consultas con parámetros.
+- **Sin XSS:** React escapa todo lo que dibuja, y el proyecto no usa `dangerouslySetInnerHTML`.
+- **Configuración:**
+  - CORS abierto solo al origen del frontend;
+  - cabecera `x-powered-by` desactivada;
+  - cuerpo JSON limitado a 100 KB;
+  - el `.env` con los secretos nunca se sube a git.
+
+---
+
+## 6. API del backend
+
+Todas las rutas empiezan con `/api`. Las marcadas 🔓 no piden token y las 👑 son solo para el admin; el resto pide un usuario logueado.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/auth/registro` 🔓 | Crear cuenta |
+| POST | `/auth/login` 🔓 | Iniciar sesión (devuelve el JWT) |
+| GET | `/auth/yo` | Usuario del token |
+| GET / POST | `/clientes` | Listar / crear clientes propios |
+| GET / PUT / DELETE | `/clientes/:id` | Ver / editar / borrar uno |
+| GET / POST | `/conversaciones` | Listar / abrir con un cliente |
+| GET | `/conversaciones/:id` | Ver una |
+| PATCH | `/conversaciones/:id/estado` | Cambiar estado |
+| GET / POST | `/conversaciones/:id/mensajes` | Leer / enviar mensajes |
+| GET / POST | `/contenidos` | Mis contenidos / subir (multipart) |
+| DELETE | `/contenidos/:id` | Borrar (autor o admin) |
+| POST | `/contenidos/:id/compartir` | Compartir con usuarios |
+| GET | `/contenidos/:id/archivo` | Ver o descargar el archivo (con permisos) |
+| GET | `/contenidos/compartidos` | Compartidos conmigo |
+| GET | `/contenidos/compartidos/no-leidos` | Contador de la campana |
+| PATCH | `/contenidos/compartidos/leidos` | Marcar como leídos |
+| GET | `/contenidos/todos` 👑 | Moderación (`?usuarioId=` filtra) |
+| PATCH | `/contenidos/:id/estado` 👑 | Ocultar / mostrar |
+| GET | `/usuarios/buscar?q=` | Buscar con quién compartir |
+| GET / POST | `/usuarios` 👑 | Listar / crear |
+| GET / PUT / DELETE | `/usuarios/:id` 👑 | Ver / editar / borrar |
+| GET | `/categorias` | Listar |
+| POST / PUT / DELETE | `/categorias[/:id]` 👑 | Crear / editar / borrar |
+| GET | `/dashboard` | Métricas y actividad del usuario |
+| GET | `/busqueda?q=` | Buscador global |
+| GET | `/configuracion` 🔓 | Nombre y tema del sitio |
+| PUT | `/configuracion` 👑 | Cambiarlos |
+| GET | `/temas` | Lista de temas |
+| GET / PUT | `/temas/mio` | Mi tema (`null` = el del sitio) |
+
+Códigos de respuesta usados:
+
+| Código | Significado |
+|---|---|
+| 200 | OK |
+| 201 | Creado |
+| 204 | Sin contenido |
+| 400 | Dato inválido |
+| 401 | Sin sesión o token inválido |
+| 403 | Sin permiso, o cuenta inactiva al iniciar sesión |
+| 404 | No existe o no es tuyo |
+| 409 | Conflicto: email o nombre repetido, conversación cerrada |
+
+---
+
+## 7. Bibliotecas de terceros
+
+Todas se instalan con `npm install`; las versiones exactas quedan en cada `package-lock.json`.
+
+**Backend (`server/`)**
+
+| Biblioteca | Versión | Para qué se usa |
+|---|---|---|
+| [express](https://expressjs.com) | 5.3 | Servidor HTTP, rutas y middlewares de la API. |
+| [sequelize](https://sequelize.org) | 6.37 | ORM: modelos, asociaciones, consultas con parámetros y transacciones. |
+| [mysql2](https://github.com/sidorares/node-mysql2) | 3.24 | Driver de MySQL que usa Sequelize. |
+| [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) | 9.0 | Firmar y verificar los JWT de sesión. |
+| [bcryptjs](https://github.com/dcodeIO/bcrypt.js) | 3.0 | Hash de contraseñas. |
+| [multer](https://github.com/expressjs/multer) | 2.5 | Recibir archivos en formularios multipart. |
+| [cors](https://github.com/expressjs/cors) | 2.8 | Permitir solo al frontend consumir la API desde el navegador. |
+| [dotenv](https://github.com/motdotla/dotenv) | 18.0 | Leer la configuración y los secretos del archivo `.env`. |
+
+**Frontend (`client/`)**
+
+| Biblioteca | Versión | Para qué se usa |
+|---|---|---|
+| [react](https://react.dev) + react-dom | 19.3 | Interfaz con componentes y hooks. |
+| [@reduxjs/toolkit](https://redux-toolkit.js.org) | 2.16 | Estado global: sesión, configuración del sitio y campana. |
+| [react-redux](https://react-redux.js.org) | 9.3 | Conectar React con el store: `useSelector`, `useDispatch`. |
+| [react-router-dom](https://reactrouter.com) | 7.18 | Rutas de la SPA, rutas protegidas y parámetros en la URL. |
+| [axios](https://axios-http.com) | 1.22 | Pedidos HTTP; un interceptor agrega el token y otro cierra la sesión ante un 401. |
+| [bootstrap](https://getbootstrap.com) | 5.3 | Grilla, formularios y componentes de estilo. |
+| [bootstrap-icons](https://icons.getbootstrap.com) | 1.13 | Íconos. |
+| [vite](https://vite.dev) + @vitejs/plugin-react | 8.4 / 6.3 | Servidor de desarrollo y compilación (solo en desarrollo). |
+
+---
+
+## 8. Manual de instalación (desde cero en otra PC)
+
+### 8.1 Programas necesarios (una sola vez)
+
+| Programa | Dónde se baja | Nota |
+|---|---|---|
+| **XAMPP** | https://www.apachefriends.org | Solo se usa **MySQL**; Apache no hace falta. |
+| **Node.js 22 LTS** (o 20.19+) | https://nodejs.org | Trae `npm`. Comprobar con `node -v` en una consola nueva. |
+| **Git** | https://git-scm.com | Para clonar el repositorio. |
+
+### 8.2 Paso a paso
+
+Hacen falta **tres cosas abiertas al mismo tiempo**: MySQL, la consola del backend y la consola del frontend.
+
+**Paso 1 — Encender MySQL.** Abrir el *XAMPP Control Panel* y tocar **Start** en la fila **MySQL**. Tiene que quedar en verde.
+
+**Paso 2 — Bajar el proyecto.** Abrir una consola (PowerShell o CMD) en la carpeta donde se quiera guardar, por ejemplo el Escritorio:
+
+```powershell
+git clone https://github.com/Tomszip/Kora.git
+cd Kora
+```
+
+**Paso 3 — Instalar las dependencias** de las dos partes. Se hace una sola vez y tarda uno o dos minutos:
+
+```powershell
+cd server
+npm install
+cd ..\client
+npm install
+cd ..
+```
+
+**Paso 4 — Instalar el sitio** (crea la base, las tablas y el administrador). Desde la carpeta `server`:
+
+```powershell
+cd server
+npm run instalar
+```
+
+El instalador pregunta lo siguiente; **Enter** acepta el valor entre corchetes:
+
+| Pregunta | Qué responder |
+|---|---|
+| Servidor, Puerto, Usuario | Enter, Enter, Enter (`localhost`, `3306`, `root`) |
+| Clave | Enter: en XAMPP el usuario root no tiene clave |
+| Nombre de la base | Enter (`kora`) u otro nombre |
+| Nombre del sitio | El que se quiera, por ejemplo `Kora` |
+| Tema por defecto | `1` (Claro), `2` (Oscuro) o `3` (Alto contraste) |
+| Administrador | Nombre, email y contraseña (dos veces). **Con esos datos se entra después.** |
+
+Al final dice `✓ Instalación completa`. El instalador escribe `server/.env` con la conexión y un secreto JWT aleatorio.
+
+**Paso 5 — Levantar el backend.** En la **misma consola**, dentro de `server`:
+
+```powershell
+npm run dev
+```
+
+Tiene que mostrar `API de Kora escuchando en http://localhost:3000/api`. **Esta consola queda ocupada: no la cierres.**
+
+**Paso 6 — Levantar el frontend.** Abrir **otra consola nueva**, ir a la carpeta `client` del proyecto y ejecutar:
+
+```powershell
+cd Kora\client
+npm run dev
+```
+
+(Si la consola se abrió en otra carpeta, primero `cd` hasta donde se clonó el proyecto.) Vite muestra `Local: http://localhost:5173/`. **Esta consola también queda abierta.**
+
+**Paso 7 — Entrar.** Abrir **http://localhost:5173** en el navegador y entrar con el email y la contraseña del administrador del paso 4.
+
+### 8.3 Resumen: qué corre en cada lugar
+
+| Dónde | Comando | Queda corriendo en |
+|---|---|---|
+| XAMPP Control Panel | Start en MySQL | puerto 3306 |
+| Consola 1, carpeta **`server`** | `npm run dev` | http://localhost:3000 (API) |
+| Consola 2, carpeta **`client`** | `npm run dev` | http://localhost:5173 (la página) |
+
+Para **apagar**: `Ctrl + C` en cada consola, y **Stop** en MySQL desde XAMPP. No cierres XAMPP a la fuerza con MySQL encendido: puede dañar sus tablas internas.
+
+Para **volver a usarla otro día**: Start en MySQL y luego los pasos 5 a 7. Instalar no hace falta otra vez.
+
+### 8.4 Problemas comunes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| El instalador dice "MySQL no está escuchando" | MySQL apagado | Start en XAMPP |
+| `"node" no se reconoce como comando` | Node no instalado, o consola abierta antes de instalarlo | Instalar Node y abrir una consola nueva |
+| La página dice "Sitio no disponible" | El backend no está corriendo o falta instalar | Paso 5, o paso 4 |
+| La base ya tiene un sitio instalado | Se corrió el instalador dos veces sobre la misma base | Usar otro nombre de base, o borrarla en phpMyAdmin |
+| Error de CORS en la consola del navegador | El frontend abrió en otro puerto (por ejemplo 5174) porque el 5173 estaba ocupado | Cerrar el otro `npm run dev` y volver a levantarlo |
+
+---
+
+## 9. Manual de uso
+
+1. **Crear una cuenta:** en la pantalla de inicio, "Registrate". También la puede crear el admin desde Usuarios.
+2. **Clientes:** "Nuevo cliente", completar y guardar. El lápiz edita y el tacho borra (con confirmación).
+3. **Conversaciones:** "Nueva conversación" y elegir el cliente. Escribir y Enter. Con los botones del encabezado se marca *en curso*, se *cierra* o se *reabre*.
+4. **Mis Contenidos:** elegir tipo (texto, imagen o archivo), título y categoría, y "Subir contenido". Para compartir, tocar el ícono de compartir, buscar a la persona por nombre o email, marcarla y "Compartir".
+5. **Lo que te comparten:** la campana de arriba muestra cuántos hay sin leer; al tocarla se abre "Compartido conmigo", donde se puede descargar cada uno.
+6. **Buscador de arriba:** encuentra clientes y contenidos (el admin también usuarios) y lleva a cada uno.
+7. **Configuración:** elegir el tema propio, o "usar el del sitio".
+8. **Solo admin:**
+   - **Usuarios:** crear, editar rol y estado, cambiar contraseña o eliminar.
+   - **Categorías:** ABM.
+   - **Moderación:** ocultar, mostrar o eliminar cualquier publicación.
+   - **Configuración:** nombre del sitio y tema por defecto.
+
+---
+
+## 10. Capturas de pantalla
+
+| | |
+|---|---|
+| **Login** <br><img src="docs/capturas/00-login.jpg" width="400"> | **Dashboard** <br><img src="docs/capturas/01-dashboard.jpg" width="400"> |
+| **Clientes** <br><img src="docs/capturas/02-clientes.jpg" width="400"> | **Conversaciones** <br><img src="docs/capturas/03-conversaciones.jpg" width="400"> |
+| **Mis Contenidos** <br><img src="docs/capturas/04-contenidos.jpg" width="400"> | **Compartir con otro usuario** <br><img src="docs/capturas/05-compartir.jpg" width="400"> |
+| **Usuarios (admin)** <br><img src="docs/capturas/06-usuarios.jpg" width="400"> | **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> |
+| **Configuración** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> | **Tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> |
+
+<p align="center"><b>En el celular</b><br><img src="docs/capturas/10-celular.jpg" width="260"></p>
+
+---
+
+## 11. Estructura del proyecto
+
+```
+Kora/
+├── server/                      API REST (Node + Express)
+│   ├── scripts/instalar.js      instalador de consola (npm run instalar)
+│   ├── src/
+│   │   ├── app.js / index.js    armado de Express y arranque del servidor
+│   │   ├── config/              lectura del .env
+│   │   ├── db/                  conexión, creación de tablas e instalación
+│   │   ├── models/              modelos de Sequelize y sus asociaciones
+│   │   ├── routes/              qué URL va a qué controlador
+│   │   ├── middlewares/         autenticación, permisos, validaciones, subida, errores
+│   │   ├── controllers/         la lógica de cada recurso
+│   │   └── utils/               JWT, bcrypt, archivos, validación
+│   ├── pruebas/                 pruebas automáticas (npm test)
+│   ├── uploads/                 archivos subidos (no van a git)
+│   └── .env.example             modelo del .env (el real lo genera el instalador)
+└── client/                      SPA en React (Vite)
+    ├── public/temas/            hojas de estilo de los 3 temas
+    └── src/
+        ├── main.jsx / App.jsx   arranque, store y rutas
+        ├── store/               slices de Redux: sesión, sitio, campana
+        ├── api/                 instancia de axios con interceptores
+        ├── rutas/               RutaProtegida (sesión y rol)
+        ├── layout/              estructura con menú y barra superior
+        ├── paginas/             una por pantalla
+        ├── componentes/         piezas reutilizables (formularios, paneles, menú)
+        ├── hooks/               useDatos, useTemaActivo, usePantallaAngosta
+        └── utils/               formato de fechas, moneda y tamaños (Intl)
+```
+
+---
+
+## 12. Pruebas
+
+El backend tiene **49 pruebas automáticas**. Levantan la API real y le hacen pedidos HTTP: login, permisos, aislamiento entre usuarios, validaciones, archivos, moderación y temas.
+
+```powershell
+cd server
+npm test
+```
+
+Usan la base configurada en `server/.env`. Crean sus propios usuarios y los borran al terminar.
+
+Además se probó el recorrido completo en el navegador sobre una instalación hecha desde un clon limpio del repositorio, como usuario común y como administrador.
