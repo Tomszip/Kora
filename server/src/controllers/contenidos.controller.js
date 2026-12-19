@@ -265,5 +265,4 @@ module.exports = {
   descargarArchivo,
   listarTodos,
   cambiarEstado,
-  contarNoLeidos,
 };

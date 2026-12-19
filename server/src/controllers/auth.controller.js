@@ -80,4 +80,4 @@ async function yo(req, res) {
   res.json({ usuario: usuarioPublico(req.usuario) });
 }
 
-module.exports = { login, registro, yo, usuarioPublico };
+module.exports = { login, registro, yo };

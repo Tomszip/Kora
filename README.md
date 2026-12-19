@@ -243,7 +243,7 @@ Todas se instalan con `npm install`; las versiones exactas quedan en cada `packa
 |---|---|---|
 | [express](https://expressjs.com) | 5.3 | Servidor HTTP, rutas y middlewares de la API. |
 | [sequelize](https://sequelize.org) | 6.37 | ORM: modelos, asociaciones, consultas con parámetros y transacciones. |
-| [mysql2](https://github.com/sidorares/node-mysql2) | 3.24 | Driver de MySQL que usa Sequelize. |
+| [mysql2](https://github.com/sidorares/node-mysql2) | 3.27 | Driver de MySQL que usa Sequelize. |
 | [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) | 9.0 | Firmar y verificar los JWT de sesión. |
 | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) | 3.0 | Hash de contraseñas. |
 | [multer](https://github.com/expressjs/multer) | 2.5 | Recibir archivos en formularios multipart. |

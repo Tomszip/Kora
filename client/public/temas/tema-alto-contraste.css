@@ -54,7 +54,5 @@ a { text-decoration: underline; }
    para separarlas del entorno. */
 .k-tag { box-shadow: inset 0 0 0 1px currentColor; }
 
-/* La fila bajo el mouse y la sección activa se marcan con algo más que un
-   tinte. */
-.table-hover > tbody > tr:hover > td { box-shadow: inset 0 -2px 0 var(--ink); }
+/* La sección activa del menú se marca con algo más que un tinte. */
 .k-nav-btn.active { box-shadow: inset 0 0 0 2px var(--railInk); }

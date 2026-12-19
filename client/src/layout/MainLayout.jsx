@@ -29,6 +29,12 @@ export default function MainLayout() {
     setMenuMovilAbierto(false);
   }, [angosta, pathname]);
 
+  // Al entrar con sesión se pide el tema personal (necesita token, por eso no se pide al arrancar
+  // la app junto con la configuración del sitio).
+  useEffect(() => {
+    dispatch(cargarMiTema());
+  }, [dispatch]);
+
   // Escape cierra el panel. El listener se agrega solo mientras está abierto y se saca al cerrarlo.
   useEffect(() => {
     if (!menuMovilAbierto) return;

@@ -195,27 +195,13 @@ button, .btn, [role="button"], .k-nav-btn {
 .text-dark      { color: var(--ink) !important; }
 .text-secondary { color: var(--ink3) !important; }
 .text-danger    { color: var(--danger) !important; }
-.text-success   { color: var(--ok) !important; }
-.text-white     { color: var(--onAccent) !important; }
 
 .bg-white { background-color: var(--surface) !important; }
-.bg-light { background-color: var(--surface2) !important; }
-.bg-dark  { background-color: var(--rail) !important; }
-.bg-body,
-.bg-body-tertiary { background-color: var(--bg) !important; }
 
 .border,
 .border-top,
-.border-bottom,
-.border-start,
-.border-end     { border-color: var(--line) !important; }
-.border-light   { border-color: var(--lineSoft) !important; }
+.border-bottom  { border-color: var(--line) !important; }
 
-/* La jerarquía se define con bordes, no con sombras. Una sola forma de
-   elevación por superficie. */
-.shadow-sm, .shadow { box-shadow: none !important; }
-
-.fw-bold     { font-weight: 600 !important; }
 .fw-semibold { font-weight: 600 !important; }
 .fw-medium   { font-weight: 500 !important; }
 
@@ -444,12 +430,6 @@ textarea.form-control {
   margin-bottom: 6px;
 }
 
-.input-group-text {
-  background-color: var(--surface2) !important;
-  border-color: var(--lineInput) !important;
-  color: var(--ink4);
-}
-
 .form-check-input {
   border-color: var(--lineInput);
   background-color: var(--surface);
@@ -497,8 +477,6 @@ textarea.form-control {
 
 .k-tag-accent  { background: var(--accentSoft); color: var(--accentDeep); }
 .k-tag-ok      { background: color-mix(in srgb, var(--ok) 12%, var(--surface));     color: var(--ok); }
-.k-tag-warn    { background: color-mix(in srgb, var(--warn) 12%, var(--surface));   color: var(--warn); }
-.k-tag-danger  { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
 .k-tag-neutral { background: var(--surface2); color: var(--ink3); }
 .k-tag-muted   { background: var(--surface2); color: var(--ink4); }
 
@@ -510,7 +488,6 @@ textarea.form-control {
   flex: none;
 }
 .k-dot-ok    { background: var(--ok); }
-.k-dot-warn  { background: var(--warn); }
 .k-dot-muted { background: var(--ink4); }
 
 /* Recuadro con ícono para el tipo de contenido (texto, imagen, archivo):
@@ -552,7 +529,6 @@ textarea.form-control {
   color: var(--ink3);
   font-weight: 600;
 }
-.k-avatar-accent { background: var(--accentSoft); color: var(--accentDeep); }
 
 /* Barra de herramientas de una sección (buscador y filtros). Va suelta,
    sin tarjeta alrededor: una tarjeta para un solo campo es una caja que

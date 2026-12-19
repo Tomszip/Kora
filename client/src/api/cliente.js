@@ -6,7 +6,7 @@ import axios from 'axios';
 // desde la que se abrió la página, en el puerto 3000: en la PC eso es localhost, y desde un celular
 // en la misma red es la IP de la PC (por ejemplo 192.168.0.19). Fijo en "localhost" no andaría en
 // el celular, porque ahí "localhost" es el propio teléfono.
-export const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:3000/api`;
+const URL_API = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:3000/api`;
 
 export const api = axios.create({ baseURL: URL_API });
 
