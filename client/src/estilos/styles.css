@@ -23,13 +23,12 @@
    tono 205) y se exportó a hex. Cada par de texto y fondo se verificó
    contra WCAG AA por cálculo, no a ojo. */
 :root {
-  /* Riel: el menú lateral en el color de marca. Es la firma de Kora y lo
-     que reaparece, a pantalla completa, en el login. */
-  --rail: #02353A;
-  --railHover: #0B4348;
+  /* Riel: el menú lateral, un vidrio gris pizarra como el del login. */
+  --rail: rgba(38, 47, 51, 0.80);
+  --railHover: rgba(255, 255, 255, 0.08);
   --railActive: #EEF7F8;
   --railInk: #EFF7F8;
-  --railInkMuted: #B0C2C4;
+  --railInkMuted: #B4C1C4;
   --railActiveInk: #003035;
 
   /* Superficies: el fondo lleva un tinte mínimo del tono de marca para que
@@ -92,6 +91,18 @@
 
   --borderW: 1px;
   --focusW: 2px;
+
+  /* Fondo de la aplicación: gris claro con las ondas en gris pizarra y un hilo del acento. Las
+     tarjetas, la barra y el menú son vidrio: dejan ver el fondo desenfocado. */
+  --fondoApp:
+    radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #E8EEEF 0%, #DAE3E5 60%, #CCD7D9 100%);
+  --ondaLinea: 30, 46, 50;
+  --ondaAcento: 0, 106, 117;
+  --ondaAlfa: 0.45;
+  --vidrioOpacidad: 70%;
+  --vidrioBlur: 14px;
+  --vidrioBorde: rgba(255, 255, 255, 0.65);
 }
 
 /* ── 2. Puente con Bootstrap ───────────────────────────────────────────────
@@ -131,6 +142,10 @@ body {
   font-size: var(--fs-base);
   line-height: 1.5;
   background-color: var(--bg);
+  /* El fondo del tema (degradé) queda fijo: al desplazar la página se mueve el contenido, no el
+     fondo, como pasa con un vidrio delante de un paisaje. */
+  background-image: var(--fondoApp);
+  background-attachment: fixed;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -196,7 +211,8 @@ button, .btn, [role="button"], .k-nav-btn {
 .text-secondary { color: var(--ink3) !important; }
 .text-danger    { color: var(--danger) !important; }
 
-.bg-white { background-color: var(--surface) !important; }
+/* bg-white se usa en encabezados de tarjetas: transparente, para que se vea el vidrio. */
+.bg-white { background-color: transparent !important; }
 
 .border,
 .border-top,
@@ -206,20 +222,27 @@ button, .btn, [role="button"], .k-nav-btn {
 .fw-medium   { font-weight: 500 !important; }
 
 /* ── 5. Componentes de Bootstrap ───────────────────────────────────────── */
+/* Tarjetas de vidrio: el color de superficie del tema con algo de transparencia (color-mix) y
+   backdrop-filter, que desenfoca lo que hay detrás (las ondas). En alto contraste la opacidad es
+   100% y el desenfoque 0, así que quedan sólidas. */
 .card {
-  --bs-card-bg: var(--surface);
-  --bs-card-border-color: var(--line);
+  --bs-card-bg: color-mix(in srgb, var(--surface) var(--vidrioOpacidad), transparent);
+  --bs-card-border-color: var(--vidrioBorde);
   --bs-card-border-width: var(--borderW);
   --bs-card-border-radius: var(--rMd);
   --bs-card-inner-border-radius: calc(var(--rMd) - 1px);
-  --bs-card-cap-bg: var(--surface);
+  --bs-card-cap-bg: transparent;
   --bs-card-color: var(--ink);
+  -webkit-backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
+  backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
 }
+/* Una tarjeta dentro de otra (las opciones de tema) no necesita otro desenfoque. */
+.card .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 .card-header { border-bottom-color: var(--lineSoft) !important; }
 
 .list-group {
-  --bs-list-group-bg: var(--surface);
+  --bs-list-group-bg: transparent;
   --bs-list-group-color: var(--ink);
   --bs-list-group-border-color: var(--lineSoft);
   --bs-list-group-action-hover-bg: var(--hover);
@@ -227,7 +250,8 @@ button, .btn, [role="button"], .k-nav-btn {
 }
 
 .table {
-  --bs-table-bg: var(--surface);
+  /* Transparente: la tabla deja ver el vidrio de la tarjeta que la contiene. */
+  --bs-table-bg: transparent;
   --bs-table-color: var(--ink);
   --bs-table-border-color: var(--lineSoft);
   --bs-table-hover-bg: var(--hover);
@@ -241,7 +265,7 @@ button, .btn, [role="button"], .k-nav-btn {
    Se distingue por posición y tono, sin necesidad de gritar en mayúsculas. */
 .table > thead.table-light th,
 .table > thead th {
-  background-color: var(--surface2) !important;
+  background-color: color-mix(in srgb, var(--surface2) 55%, transparent) !important;
   color: var(--ink3) !important;
   border-bottom-color: var(--line) !important;
   font-size: var(--fs-xs);
@@ -260,10 +284,13 @@ button, .btn, [role="button"], .k-nav-btn {
 .k-tabla > :not(caption) > tr > :last-child {
   position: sticky;
   right: 0;
-  background-color: var(--bs-table-bg);
+  /* Con la tabla transparente, la columna fija desenfoca lo que pasa por debajo al desplazarla. */
+  background-color: color-mix(in srgb, var(--surface) 15%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, transparent));
 }
-.k-tabla > thead > tr > :last-child { background-color: var(--surface2) !important; }
+.k-tabla > thead > tr > :last-child { background-color: color-mix(in srgb, var(--surface2) 55%, transparent) !important; }
 
 /* Layout fijo: cada columna toma el ancho que se le asigna en el
    encabezado y la principal (el nombre) se queda con el resto. Sin esto,
@@ -298,6 +325,10 @@ button, .btn, [role="button"], .k-nav-btn {
     padding: 0 !important; border: 0; text-align: left !important;
   }
   .k-tabla-movil > tbody > tr > td:first-child { order: 0; flex: 1 1 0; }
+  /* En tarjetas no hay desplazamiento lateral: la columna de acciones no necesita fondo propio. */
+  .k-tabla-movil.k-tabla > tbody > tr > td:last-child {
+    position: static; background-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
   .k-tabla-movil > :not(caption) > tr > td:last-child {
     order: 0; flex: none; position: static; box-shadow: none; background: transparent;
   }
@@ -546,8 +577,11 @@ textarea.form-control {
 .k-stats {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  background: var(--surface);
-  border: var(--borderW) solid var(--line);
+  /* Vidrio, igual que las tarjetas. */
+  background: color-mix(in srgb, var(--surface) var(--vidrioOpacidad), transparent);
+  -webkit-backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
+  backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
+  border: var(--borderW) solid var(--vidrioBorde);
   border-radius: var(--rMd);
 }
 /* Cada indicador comparte las filas de la grilla (subgrid): si una
@@ -643,7 +677,7 @@ textarea.form-control {
 @keyframes shimmer { to { transform: translateX(100%); } }
 
 /* ── 7. Estructura de la aplicación ──────────────────────────────────────── */
-.k-shell { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+.k-shell { min-height: 100vh; min-height: 100dvh; }
 
 .k-aside {
   position: fixed;
@@ -653,7 +687,11 @@ textarea.form-control {
   width: var(--sidebar);
   display: flex;
   flex-direction: column;
+  /* Vidrio oscuro: --rail es semitransparente y el desenfoque suaviza las ondas de atrás. */
   background: var(--rail);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--railInk);
   overflow: hidden;
   z-index: 1040;
@@ -664,6 +702,9 @@ textarea.form-control {
 .k-aside.collapsed { width: var(--sidebarRail); }
 
 .k-main {
+  /* Por encima del lienzo de las ondas (position: fixed, z-index 0). */
+  position: relative;
+  z-index: 1;
   margin-left: var(--sidebar);
   min-height: 100vh;
   display: flex;
@@ -718,13 +759,13 @@ textarea.form-control {
   max-width: 1440px;
 }
 
-/* Marca: un cuadrado claro con la inicial en el color del riel. */
+/* Marca: el logo de Kora (componentes/LogoKora.jsx) en su azulejo verde azulado. */
 .k-logo {
   width: 30px;
   height: 30px;
   border-radius: var(--rSm);
-  background: var(--railInk);
-  color: var(--rail);
+  background: transparent;
+  color: var(--railInk);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -862,8 +903,11 @@ textarea.form-control {
   position: sticky;
   top: 0;
   z-index: 1030;
-  background: var(--bg);
-  border-bottom: var(--borderW) solid var(--line);
+  /* Barra de vidrio: al desplazar, el contenido pasa por detrás desenfocado. */
+  background: color-mix(in srgb, var(--bg) calc(var(--vidrioOpacidad) - 15%), transparent);
+  -webkit-backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
+  backdrop-filter: blur(var(--vidrioBlur)) saturate(140%);
+  border-bottom: var(--borderW) solid var(--vidrioBorde);
   min-height: 60px;
   display: flex;
   align-items: center;
@@ -928,7 +972,9 @@ textarea.form-control {
   left: 0;
   right: 0;
   z-index: 1050;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) min(100%, calc(var(--vidrioOpacidad) + 20%)), transparent);
+  -webkit-backdrop-filter: blur(calc(var(--vidrioBlur) + 6px)) saturate(140%);
+  backdrop-filter: blur(calc(var(--vidrioBlur) + 6px)) saturate(140%);
   border-radius: var(--rMd);
   box-shadow: var(--shadowPop);
   max-height: 360px;
@@ -989,35 +1035,49 @@ textarea.form-control {
 }
 
 /* ── 8. Pantallas de acceso (login y registro) ────────────────────────────
-   El panel de la izquierda es el riel de la aplicación a pantalla
-   completa: la misma pieza de color que después, adentro, queda como
-   menú. Así entrar a Kora se lee como una continuidad y no como dos
-   productos distintos.
-
-   Es lo único de Kora que tiene una animación de autor, porque se ve una
-   vez por día. Corre una sola vez al cargar y no queda en bucle. */
+   Fondo de ondas a pantalla completa (componentes/OndasFondo.jsx), la marca
+   a la izquierda y el formulario a la derecha en un panel de vidrio
+   esmerilado. Es la única pantalla con una animación de autor, porque se ve
+   una vez por día. */
 .k-auth {
+  /* Las pantallas de acceso son oscuras en los tres temas: el fondo de ondas es siempre el mismo.
+     Las variables se redefinen acá adentro, así los inputs, botones y alertas de Bootstrap toman
+     colores claros sobre el vidrio sin reglas aparte para cada uno. */
+  --ink: #F4F8F8;
+  --ink2: #DCE5E6;
+  --ink3: #B9C5C7;
+  --ink4: #93A1A4;
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface2: rgba(255, 255, 255, 0.04);
+  --lineInput: rgba(255, 255, 255, 0.22);
+  --accent: #2BA3AE;
+  --accentDeep: #46BCC6;
+  --onAccent: #FFFFFF;
+  --danger: #FF9A92;
+
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--bg);
+  color: var(--ink);
+  /* Gris pizarra con un toque del verde azulado de la marca, más claro arriba. */
+  background:
+    radial-gradient(120% 80% at 50% 0%, #6E777B 0%, rgba(110, 119, 123, 0) 70%),
+    linear-gradient(180deg, #5A6367 0%, #3A4245 55%, #262D30 100%);
 }
 
+/* Lo de la izquierda va directo sobre las ondas. */
 .k-auth-panel {
   position: relative;
-  overflow: hidden;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 44px 48px;
-  background: var(--rail);
-  color: var(--railInk);
+  padding: 44px 56px;
   min-width: 0;
 }
-
-/* El contenido del panel va por encima del lienzo de la red. */
-.k-auth-panel > :not(.k-red) { position: relative; }
 
 .k-auth-marca {
   display: flex;
@@ -1030,29 +1090,29 @@ textarea.form-control {
 
 .k-auth-claim {
   margin: 0;
-  font-size: clamp(28px, 3.1vw, 40px);
-  line-height: 1.12;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   max-width: 15ch;
   text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
 }
 
 .k-auth-sub {
   margin: 16px 0 0;
   font-size: var(--fs-md);
   line-height: 1.55;
-  color: var(--railInkMuted);
+  color: var(--ink2);
   max-width: 38ch;
 }
 
 .k-auth-foot {
   font-size: var(--fs-xs);
-  color: var(--railInkMuted);
+  color: var(--ink3);
 }
 
-/* Entrada: cada línea se descubre de abajo hacia arriba con un recorte,
-   como si el riel la fuera revelando. Escalonado corto entre piezas. */
+/* Entrada: cada línea se descubre de abajo hacia arriba con un recorte. Escalonado corto. */
 .k-revela {
   animation: revela 700ms var(--ease-out) both;
 }
@@ -1063,12 +1123,23 @@ textarea.form-control {
   to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
 
+/* El panel de vidrio ("glassmorphism"): un fondo blanco casi transparente más backdrop-filter,
+   que desenfoca lo que hay DETRÁS del elemento (las ondas), como un vidrio esmerilado. El brillo
+   del borde izquierdo y el degradé de arriba imitan la luz que pega en el canto del vidrio. */
 .k-auth-form {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 32px;
   min-width: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.03) 100%);
+  /* Desenfoque leve: las ondas se siguen viendo pasar por detrás, suavizadas. */
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(150%);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.10), -24px 0 60px rgba(0, 0, 0, 0.18);
 }
 
 .k-auth-form > div {
@@ -1082,17 +1153,35 @@ textarea.form-control {
   font-weight: 600;
 }
 
-/* En pantallas angostas el panel se reduce a una franja del riel con la
-   marca: se conserva la identidad sin empujar el formulario fuera de
-   vista. */
+/* Inputs dentro del vidrio: un poco más claros al enfocarlos. */
+.k-auth .form-control:focus { background-color: rgba(255, 255, 255, 0.12); }
+.k-auth a { color: #8FDDE3; }
+.k-auth .alert-danger {
+  --bs-alert-bg: rgba(255, 90, 80, 0.14);
+  --bs-alert-border-color: rgba(255, 140, 130, 0.35);
+}
+
+/* Si el navegador no soporta backdrop-filter, el panel se oscurece para que el texto se lea. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .k-auth-form { background: rgba(30, 36, 38, 0.88); }
+}
+
+/* En pantallas angostas: arriba la marca sobre las ondas y abajo el formulario en una tarjeta de
+   vidrio con bordes redondeados. */
 @media (max-width: 860px) {
-  /* auto 1fr: la franja mide lo que su contenido y todo el alto que sobra va
-     al formulario, que arranca arriba en vez de flotar en el medio. */
   .k-auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .k-auth-form { align-items: flex-start; padding: 36px 24px; }
   .k-auth-panel { padding: 20px 24px; }
   .k-auth-panel .k-auth-cuerpo,
   .k-auth-panel .k-auth-foot { display: none; }
+  .k-auth-form {
+    align-self: start; /* del alto de su contenido: debajo se siguen viendo las ondas */
+    align-items: flex-start;
+    margin: 8px 16px 24px;
+    padding: 32px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
 }
 
 /* ── 9. Detalles de pantalla ─────────────────────────────────────────────── */

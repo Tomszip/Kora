@@ -1,18 +1,20 @@
-// El panel de marca de las pantallas de acceso (login y registro), con la red animada de fondo.
+// Marco de las pantallas de acceso (login y registro): el fondo de ondas ocupa toda la pantalla; a
+// la izquierda va la marca con la frase, y a la derecha el formulario en un panel de vidrio.
 // Es un componente reutilizable: cada pantalla le pasa su frase por props y el formulario como
 // "children" (lo que va entre <PanelAcceso> y </PanelAcceso>).
 import { useSelector } from 'react-redux';
-import RedLogin from './RedLogin';
+import OndasFondo from './OndasFondo';
+import LogoKora from './LogoKora';
 
 export default function PanelAcceso({ titular, bajada, children }) {
   const nombreSitio = useSelector((s) => s.sitio.configuracion?.nombreSitio) || 'Kora';
 
   return (
     <div className="k-auth">
+      <OndasFondo />
       <div className="k-auth-panel">
-        <RedLogin />
         <div className="k-auth-marca">
-          <div className="k-logo">{nombreSitio.charAt(0).toUpperCase()}</div>
+          <LogoKora tamano={34} azulejo />
           <span>{nombreSitio}</span>
         </div>
         <div className="k-auth-cuerpo">

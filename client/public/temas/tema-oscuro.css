@@ -4,8 +4,8 @@
    tarjeta). El riel queda más oscuro que el fondo porque separa una región
    estructural; el acento se aclara y el texto sobre él pasa a ser oscuro. */
 :root {
-  --rail: #030F10;
-  --railHover: #0A1C1E;
+  --rail: rgba(6, 12, 14, 0.72);
+  --railHover: rgba(255, 255, 255, 0.07);
   --railActive: #143034;
   --railInk: #E5EDEE;
   --railInkMuted: #9BA7A9;
@@ -42,4 +42,15 @@
 
   --borderW: 1px;
   --focusW: 2px;
+
+  /* El mismo fondo del login, más oscuro: pizarra con ondas negras y un hilo del acento. */
+  --fondoApp:
+    radial-gradient(120% 80% at 50% 0%, #4A5357 0%, rgba(74, 83, 87, 0) 70%),
+    linear-gradient(180deg, #313A3D 0%, #1C2326 55%, #111719 100%);
+  --ondaLinea: 2, 6, 8;
+  --ondaAcento: 86, 196, 202;
+  --ondaAlfa: 0.8;
+  --vidrioOpacidad: 68%;
+  --vidrioBlur: 14px;
+  --vidrioBorde: rgba(255, 255, 255, 0.10);
 }

@@ -326,7 +326,7 @@ function PanelChat({ conversacion, alCambiarEstado, alEnviar }) {
         </div>
       </div>
 
-      <div ref={contenedor} className="flex-grow-1 overflow-y-auto p-3 d-flex flex-column gap-3" style={{ background: 'var(--bg)' }}>
+      <div ref={contenedor} className="flex-grow-1 overflow-y-auto p-3 d-flex flex-column gap-3 k-chat-fondo">
         {cargando && (
           <div className="d-flex flex-column gap-3" aria-busy="true" aria-label="Cargando mensajes">
             <span className="k-skel align-self-end" style={{ height: 44, width: '55%', borderRadius: 12 }} />

@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cerrarSesion } from '../store/sesionSlice';
 import { iniciales } from '../utils/formato';
+import LogoKora from './LogoKora';
 
 const GRUPO_TRABAJO = {
   titulo: 'Trabajo',
@@ -43,7 +44,6 @@ export default function Sidebar({ contraido, alAlternar, movil = false, abierto 
   const esAdmin = usuario?.rol === 'admin';
   // La lista se arma en cada dibujo a partir de los datos: no hace falta guardarla en un estado.
   const grupos = esAdmin ? [GRUPO_TRABAJO, GRUPO_ADMIN, GRUPO_CUENTA] : [GRUPO_TRABAJO, GRUPO_CUENTA];
-  const inicialSitio = nombreSitio.charAt(0).toUpperCase();
 
   // "voluntaria" evita que RutaProtegida recuerde esta página: si no, el PRÓXIMO usuario que entre
   // en esta computadora caería en la última pantalla del anterior en vez del Dashboard.
@@ -72,12 +72,12 @@ export default function Sidebar({ contraido, alAlternar, movil = false, abierto 
       >
         {contraido ? (
           <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
-            <span className="k-logo-letra">{inicialSitio}</span>
+            <LogoKora tamano={30} azulejo className="k-logo-letra" />
             <i className="bi bi-chevron-right k-logo-flecha" />
           </button>
         ) : (
           <>
-            <div className="k-logo">{inicialSitio}</div>
+            <LogoKora tamano={30} azulejo className="k-logo" />
             <span className="flex-grow-1 text-truncate" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
               {nombreSitio}
             </span>

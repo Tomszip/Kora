@@ -1,17 +1,17 @@
 /* Tema Claro — el de uso diario.
    Kora se usa en un escritorio, en horario laboral y con luz de oficina:
-   por eso el tema base es claro. El riel va en verde petróleo profundo y el
-   fondo lleva un tinte mínimo del mismo tono.
+   por eso el tema base es claro. Fondo gris claro con ondas, tarjetas de
+   vidrio blanco y el menú en vidrio gris pizarra.
 
    Un tema es exactamente esto: los tokens de src/styles.css con otros
    valores. La paleta se diseñó en OKLCH y cada par de texto y fondo se
    verificó contra WCAG AA por cálculo. */
 :root {
-  --rail: #02353A;
-  --railHover: #0B4348;
+  --rail: rgba(38, 47, 51, 0.80);
+  --railHover: rgba(255, 255, 255, 0.08);
   --railActive: #EEF7F8;
   --railInk: #EFF7F8;
-  --railInkMuted: #B0C2C4;
+  --railInkMuted: #B4C1C4;
   --railActiveInk: #003035;
 
   --bg: #F3F8F8;
@@ -45,4 +45,16 @@
 
   --borderW: 1px;
   --focusW: 2px;
+
+  /* Fondo de la aplicación: gris claro con las ondas en gris pizarra y un hilo del acento. Las
+     tarjetas, la barra y el menú son vidrio: dejan ver el fondo desenfocado. */
+  --fondoApp:
+    radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #E8EEEF 0%, #DAE3E5 60%, #CCD7D9 100%);
+  --ondaLinea: 30, 46, 50;
+  --ondaAcento: 0, 106, 117;
+  --ondaAlfa: 0.45;
+  --vidrioOpacidad: 70%;
+  --vidrioBlur: 14px;
+  --vidrioBorde: rgba(255, 255, 255, 0.65);
 }

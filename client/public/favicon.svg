@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícono de la pestaña: el mismo logo que componentes/LogoKora.jsx, en su azulejo. -->
+  <rect width="64" height="64" rx="15" fill="#0B7480"/>
+  <g fill="#fff" stroke="#fff">
+    <path d="M20 17 V47 M20 32 L44 16 M20 32 L44 48" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="20" cy="15" r="6" stroke="none"/>
+    <circle cx="20" cy="49" r="6" stroke="none"/>
+    <circle cx="46" cy="15" r="6" stroke="none"/>
+    <circle cx="46" cy="49" r="6" stroke="none"/>
+  </g>
+</svg>

@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../componentes/Sidebar';
 import Navbar from '../componentes/Navbar';
+import OndasFondo from '../componentes/OndasFondo';
 import { cargarMiTema } from '../store/sitioSlice';
 import { usePantallaAngosta } from '../hooks/usePantallaAngosta';
 
@@ -45,6 +46,8 @@ export default function MainLayout() {
 
   return (
     <div className="k-shell">
+      {/* El mismo fondo de ondas del login, con los colores del tema activo. */}
+      <OndasFondo variante="app" />
       {/* El hijo no cambia el estado directamente: llama a la función que recibió por props. */}
       <Sidebar contraido={contraido} alAlternar={() => setMenuContraido((c) => !c)}
         movil={angosta} abierto={menuMovilAbierto} alCerrar={cerrarMenuMovil} />
