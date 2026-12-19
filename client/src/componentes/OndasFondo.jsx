@@ -1,11 +1,10 @@
 // Fondo de ondas: cintas hechas con muchas líneas finas que se mueven despacio. Cubre toda la
 // pantalla y lo demás queda encima, en paneles de vidrio esmerilado.
 //
-// Se usa en dos lugares (prop "variante"):
-//   - 'acceso' (login y registro): colores fijos, siempre sobre el degradé gris pizarra.
-//   - 'app' (dentro del sitio, en MainLayout): los colores salen de las variables del tema activo
-//     (--ondaLinea, --ondaAcento, --ondaAlfa), así cambian al cambiar de tema. En alto contraste
-//     --ondaAlfa es 0 y no se dibuja nada.
+// Los colores salen de las variables del tema activo (--ondaLinea y --ondaAcento), así cambian al
+// cambiar de tema. La intensidad depende de dónde se usa (prop "variante"):
+//   - 'acceso' (login y registro): --ondaAlfaAcceso, más marcada; es la pantalla de presentación.
+//   - 'app' (dentro del sitio, en MainLayout): --ondaAlfa, más suave para no distraer.
 //
 // Cómo se dibuja una cinta: son ~44 líneas sinusoidales. Cada línea tiene una fase y una amplitud
 // apenas distintas de la anterior; por eso a veces se juntan (la cinta se angosta) y a veces se
@@ -24,23 +23,23 @@ const CINTAS = [
   { centro: 0.56, amplitud: 0.17, f1: 2.1, f2: 1.2, velocidad: -0.12, apertura: 2.1, acento: false, alfa: 0.48 },
   { centro: 0.50, amplitud: 0.13, f1: 1.2, f2: 2.6, velocidad: 0.09, apertura: 3.2, acento: true, alfa: 0.30 },
 ];
-// Colores del login: líneas casi negras y el acento claro, sobre el gris pizarra.
-const COLORES_ACCESO = { linea: '6,12,14', acento: '120,214,220', alfa: 1 };
+// Por si la hoja del tema todavía no cargó: líneas casi negras y el acento claro.
+const COLORES_POR_DEFECTO = { linea: '6,12,14', acento: '120,214,220', alfa: 1 };
 const LINEAS_POR_CINTA = 44;
 const PASO_X = 10; // cada cuántos píxeles se calcula un punto de la curva
 const MS_POR_CUADRO = 1000 / 30; // 30 cuadros por segundo alcanzan para un movimiento tan lento
 
-// Lee los colores del tema activo. Si una variable falta o no es válida, usa los del login.
-function coloresDelTema() {
+// Lee los colores del tema activo. Si una variable falta o no es válida, usa los de por defecto.
+function coloresDelTema(variableAlfa) {
   const css = getComputedStyle(document.documentElement);
   const rgb = (nombre, porDefecto) => {
     const valor = css.getPropertyValue(nombre).trim();
     return /^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/.test(valor) ? valor : porDefecto;
   };
-  const alfa = parseFloat(css.getPropertyValue('--ondaAlfa'));
+  const alfa = parseFloat(css.getPropertyValue(variableAlfa));
   return {
-    linea: rgb('--ondaLinea', COLORES_ACCESO.linea),
-    acento: rgb('--ondaAcento', COLORES_ACCESO.acento),
+    linea: rgb('--ondaLinea', COLORES_POR_DEFECTO.linea),
+    acento: rgb('--ondaAcento', COLORES_POR_DEFECTO.acento),
     alfa: Number.isFinite(alfa) ? alfa : 1,
   };
 }
@@ -57,9 +56,8 @@ export default function OndasFondo({ variante = 'acceso' }) {
     let raf = 0;
     let anterior = 0;
     let tiempo = 0;
-    let cuadro = 0;
-    const deTema = variante === 'app';
-    let colores = deTema ? coloresDelTema() : COLORES_ACCESO;
+    const variableAlfa = variante === 'app' ? '--ondaAlfa' : '--ondaAlfaAcceso';
+    let colores = coloresDelTema(variableAlfa);
 
     function medir() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -107,9 +105,6 @@ export default function OndasFondo({ variante = 'acceso' }) {
       if (ahora - anterior < MS_POR_CUADRO) return;
       tiempo += (ahora - anterior || MS_POR_CUADRO) / 1000;
       anterior = ahora;
-      // El tema se puede cambiar en cualquier momento (y su hoja carga después del primer cuadro):
-      // los colores se releen cada segundo.
-      if (deTema && ++cuadro % 30 === 0) colores = coloresDelTema();
       dibujar();
     }
 
@@ -119,13 +114,13 @@ export default function OndasFondo({ variante = 'acceso' }) {
       raf = requestAnimationFrame(paso);
     }
 
-    // Con "reducir movimiento" no hay bucle: al cambiar de tema se redibuja el cuadro quieto.
-    const observadorTema = new MutationObserver(() => {
-      if (!deTema) return;
-      // La hoja nueva tarda un instante en aplicarse.
-      setTimeout(() => { colores = coloresDelTema(); dibujar(); }, 150);
-    });
-    observadorTema.observe(document.head, { childList: true, subtree: true, attributes: true });
+    // useTemaActivo avisa con "kora:tema" cuando la hoja nueva ya está aplicada: recién ahí se
+    // leen los colores nuevos (y se redibuja, por si la animación está quieta).
+    function alCambiarTema() {
+      colores = coloresDelTema(variableAlfa);
+      dibujar();
+    }
+    window.addEventListener('kora:tema', alCambiarTema);
 
     // Con la pestaña oculta no tiene sentido gastar batería dibujando.
     function alCambiarVisibilidad() {
@@ -142,7 +137,7 @@ export default function OndasFondo({ variante = 'acceso' }) {
     return () => {
       cancelAnimationFrame(raf);
       observador.disconnect();
-      observadorTema.disconnect();
+      window.removeEventListener('kora:tema', alCambiarTema);
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     };
   }, [variante]);

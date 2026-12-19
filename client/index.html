@@ -13,6 +13,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- El último tema usado se pone antes de que arranque React (useTemaActivo lo guarda en
+       localStorage). Sin esto, al recargar se vería un instante el tema claro por defecto hasta
+       que llega la configuración. Solo se acepta un nombre de archivo de /temas.
+       Va en el <body> y no en el <head> a propósito: así queda DESPUÉS de los estilos de la app
+       (que también definen los colores, los del tema claro) y gana el tema. -->
+  <script>
+    try {
+      var t = localStorage.getItem('kora.tema');
+      if (t && /^\/temas\/[a-z0-9-]+\.css$/.test(t)) {
+        document.write('<link id="tema-activo" rel="stylesheet" href="' + t + '">');
+      }
+    } catch (e) { /* sin localStorage: se carga cuando llegue la configuración */ }
+  </script>
   <!-- React dibuja toda la aplicación dentro de este div (ver src/main.jsx). -->
   <div id="raiz"></div>
   <script type="module" src="/src/main.jsx"></script>

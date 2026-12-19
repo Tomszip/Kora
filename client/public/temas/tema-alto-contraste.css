@@ -44,15 +44,21 @@
   --borderW: 1px;
   --focusW: 3px;
 
-  /* Sin ondas ni vidrio: para baja visión, un fondo liso y superficies opacas leen mejor que
-     cualquier transparencia. */
+  /* Ondas suaves en el fondo, pero sin vidrio: para baja visión el texto va siempre sobre
+     superficies opacas, con bordes oscuros. */
   --fondoApp: #FFFFFF;
-  --ondaLinea: 0, 0, 0;
-  --ondaAcento: 0, 0, 0;
-  --ondaAlfa: 0;
+  --ondaLinea: 40, 52, 58;
+  --ondaAcento: 0, 82, 96;
+  --ondaAlfa: 0.3;
   --vidrioOpacidad: 100%;
   --vidrioBlur: 0px;
   --vidrioBorde: var(--line);
+
+  --fondoAcceso: #FFFFFF;
+  --ondaAlfaAcceso: 0.45;
+  --accesoPanel: #FFFFFF;
+  --accesoBorde: var(--line);
+  --accesoInput: #FFFFFF;
 }
 
 /* Fuera de los tokens, solo lo que suma legibilidad real: */

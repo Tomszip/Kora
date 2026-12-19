@@ -57,4 +57,13 @@
   --vidrioOpacidad: 70%;
   --vidrioBlur: 14px;
   --vidrioBorde: rgba(255, 255, 255, 0.65);
+
+  /* Login y registro: el mismo fondo, más marcado, con el formulario en vidrio blanco. */
+  --fondoAcceso:
+    radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #E2E9EB 0%, #D0DADD 55%, #BFCBCE 100%);
+  --ondaAlfaAcceso: 0.8;
+  --accesoPanel: linear-gradient(160deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.44) 50%, rgba(255, 255, 255, 0.34) 100%);
+  --accesoBorde: rgba(255, 255, 255, 0.85);
+  --accesoInput: rgba(255, 255, 255, 0.75);
 }

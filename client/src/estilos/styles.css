@@ -103,6 +103,15 @@
   --vidrioOpacidad: 70%;
   --vidrioBlur: 14px;
   --vidrioBorde: rgba(255, 255, 255, 0.65);
+
+  /* Login y registro: el mismo fondo, más marcado, con el formulario en vidrio blanco. */
+  --fondoAcceso:
+    radial-gradient(120% 80% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #E2E9EB 0%, #D0DADD 55%, #BFCBCE 100%);
+  --ondaAlfaAcceso: 0.8;
+  --accesoPanel: linear-gradient(160deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.44) 50%, rgba(255, 255, 255, 0.34) 100%);
+  --accesoBorde: rgba(255, 255, 255, 0.85);
+  --accesoInput: rgba(255, 255, 255, 0.75);
 }
 
 /* ── 2. Puente con Bootstrap ───────────────────────────────────────────────
@@ -933,7 +942,10 @@ textarea.form-control {
 }
 .k-search:focus-within { border-color: var(--accent); }
 
-.k-search-topbar { max-width: 360px; }
+/* min-width: 0 deja que el buscador se achique en pantallas angostas. Sin esto no bajaba del
+   ancho de su contenido y en un celular de 375 px empujaba la campana y el avatar fuera de la
+   pantalla. */
+.k-search-topbar { max-width: 360px; min-width: 0; }
 
 .k-search-icono {
   color: var(--ink4);
@@ -1040,21 +1052,8 @@ textarea.form-control {
    esmerilado. Es la única pantalla con una animación de autor, porque se ve
    una vez por día. */
 .k-auth {
-  /* Las pantallas de acceso son oscuras en los tres temas: el fondo de ondas es siempre el mismo.
-     Las variables se redefinen acá adentro, así los inputs, botones y alertas de Bootstrap toman
-     colores claros sobre el vidrio sin reglas aparte para cada uno. */
-  --ink: #F4F8F8;
-  --ink2: #DCE5E6;
-  --ink3: #B9C5C7;
-  --ink4: #93A1A4;
-  --surface: rgba(255, 255, 255, 0.07);
-  --surface2: rgba(255, 255, 255, 0.04);
-  --lineInput: rgba(255, 255, 255, 0.22);
-  --accent: #2BA3AE;
-  --accentDeep: #46BCC6;
-  --onAccent: #FFFFFF;
-  --danger: #FF9A92;
-
+  /* Los colores salen del tema activo (el del sitio, porque todavía no hay sesión): el fondo
+     --fondoAcceso, el panel --accesoPanel y los textos los mismos de siempre (--ink...). */
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1062,10 +1061,7 @@ textarea.form-control {
   min-height: 100vh;
   min-height: 100dvh;
   color: var(--ink);
-  /* Gris pizarra con un toque del verde azulado de la marca, más claro arriba. */
-  background:
-    radial-gradient(120% 80% at 50% 0%, #6E777B 0%, rgba(110, 119, 123, 0) 70%),
-    linear-gradient(180deg, #5A6367 0%, #3A4245 55%, #262D30 100%);
+  background: var(--fondoAcceso);
 }
 
 /* Lo de la izquierda va directo sobre las ondas. */
@@ -1096,7 +1092,6 @@ textarea.form-control {
   letter-spacing: -0.03em;
   max-width: 15ch;
   text-wrap: balance;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
 }
 
 .k-auth-sub {
@@ -1111,6 +1106,10 @@ textarea.form-control {
   font-size: var(--fs-xs);
   color: var(--ink3);
 }
+
+/* Halo suave del color de fondo detrás del texto, para que las ondas que lo cruzan no le
+   quiten legibilidad. */
+.k-auth-cuerpo { text-shadow: 0 0 18px var(--bg), 0 0 4px color-mix(in srgb, var(--bg) 70%, transparent); }
 
 /* Entrada: cada línea se descubre de abajo hacia arriba con un recorte. Escalonado corto. */
 .k-revela {
@@ -1134,12 +1133,12 @@ textarea.form-control {
   justify-content: center;
   padding: 40px 32px;
   min-width: 0;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.03) 100%);
+  background: var(--accesoPanel);
   /* Desenfoque leve: las ondas se siguen viendo pasar por detrás, suavizadas. */
   -webkit-backdrop-filter: blur(6px) saturate(150%);
   backdrop-filter: blur(6px) saturate(150%);
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.10), -24px 0 60px rgba(0, 0, 0, 0.18);
+  border-left: 1px solid var(--accesoBorde);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.10), -24px 0 60px rgba(0, 0, 0, 0.12);
 }
 
 .k-auth-form > div {
@@ -1153,17 +1152,13 @@ textarea.form-control {
   font-weight: 600;
 }
 
-/* Inputs dentro del vidrio: un poco más claros al enfocarlos. */
-.k-auth .form-control:focus { background-color: rgba(255, 255, 255, 0.12); }
-.k-auth a { color: #8FDDE3; }
-.k-auth .alert-danger {
-  --bs-alert-bg: rgba(255, 90, 80, 0.14);
-  --bs-alert-border-color: rgba(255, 140, 130, 0.35);
-}
+/* Inputs dentro del vidrio: semitransparentes, del tono del panel. */
+.k-auth .form-control,
+.k-auth .form-control:focus { background-color: var(--accesoInput); }
 
 /* Si el navegador no soporta backdrop-filter, el panel se oscurece para que el texto se lea. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .k-auth-form { background: rgba(30, 36, 38, 0.88); }
+  .k-auth-form { background: var(--surface); }
 }
 
 /* En pantallas angostas: arriba la marca sobre las ondas y abajo el formulario en una tarjeta de
@@ -1178,10 +1173,19 @@ textarea.form-control {
     align-items: flex-start;
     margin: 8px 16px 24px;
     padding: 32px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid var(--accesoBorde);
     border-radius: 20px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.22);
   }
+}
+
+/* Fundido al cambiar de tema (View Transitions, ver hooks/useTemaActivo.js): la pantalla vieja
+   se desvanece sobre la nueva. Algo más largo que una transición de interfaz porque cambia
+   todo el color de la página de una vez, y de golpe cansa la vista. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: ease;
 }
 
 /* ── 9. Detalles de pantalla ─────────────────────────────────────────────── */

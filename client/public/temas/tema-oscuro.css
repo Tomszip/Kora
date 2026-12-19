@@ -49,8 +49,17 @@
     linear-gradient(180deg, #313A3D 0%, #1C2326 55%, #111719 100%);
   --ondaLinea: 2, 6, 8;
   --ondaAcento: 86, 196, 202;
-  --ondaAlfa: 0.8;
+  --ondaAlfa: 1.4;
   --vidrioOpacidad: 68%;
   --vidrioBlur: 14px;
   --vidrioBorde: rgba(255, 255, 255, 0.10);
+
+  /* Login y registro: el gris pizarra más claro, con las ondas bien marcadas y vidrio claro. */
+  --fondoAcceso:
+    radial-gradient(120% 80% at 50% 0%, #6E777B 0%, rgba(110, 119, 123, 0) 70%),
+    linear-gradient(180deg, #5A6367 0%, #3A4245 55%, #262D30 100%);
+  --ondaAlfaAcceso: 1;
+  --accesoPanel: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.03) 100%);
+  --accesoBorde: rgba(255, 255, 255, 0.22);
+  --accesoInput: rgba(255, 255, 255, 0.07);
 }

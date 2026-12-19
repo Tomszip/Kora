@@ -48,6 +48,10 @@ const sitioSlice = createSlice({
       .addCase(cargarMiTema.fulfilled, (estado, accion) => {
         estado.miTema = accion.payload;
       })
+      // Si no se pudo saber el tema personal, se usa el del sitio (y useTemaActivo deja de esperar).
+      .addCase(cargarMiTema.rejected, (estado) => {
+        estado.miTema = { tema: null, esPersonal: false };
+      })
       // Un slice puede escuchar acciones de otro: al cerrar sesión se olvida el tema personal y
       // vuelve a verse el del sitio.
       .addCase(cerrarSesion, (estado) => {

@@ -1,3 +1,5 @@
+<p align="center"><img src="client/public/favicon.svg" alt="Logo de Kora" width="72"></p>
+
 # Kora — Gestor de Clientes (PW2)
 
 ## Carátula
@@ -45,6 +47,8 @@ El **administrador** además:
 - gestiona las **categorías** de contenido;
 - **modera las publicaciones** de todos (ocultar, mostrar, eliminar);
 - define el **nombre del sitio** y el **estilo por defecto**. Cada usuario puede además elegir su propio estilo.
+
+**Diseño:** un fondo de ondas animado detrás de todo el sitio y paneles de "vidrio esmerilado" (*glassmorphism*): el menú, la barra superior y las tarjetas dejan ver el fondo desenfocado. Hay tres estilos: **Claro**, **Oscuro** y **Alto contraste**. Este último es para baja visión: las superficies son opacas y los bordes oscuros. El login y el registro toman el estilo del sitio, y al cambiar de estilo la pantalla se funde suavemente, sin parpadear.
 
 ---
 
@@ -271,6 +275,16 @@ Todas se instalan con `npm install`; las versiones exactas quedan en cada `packa
 | [bootstrap-icons](https://icons.getbootstrap.com) | 1.13 | Íconos. |
 | [vite](https://vite.dev) + @vitejs/plugin-react | 8.4 / 6.3 | Servidor de desarrollo y compilación (solo en desarrollo). |
 
+El diseño no suma librerías: usa funciones que ya trae el navegador.
+
+| Función del navegador | Para qué se usa |
+|---|---|
+| `<canvas>` | Dibujar las ondas del fondo (`componentes/OndasFondo.jsx`), 30 cuadros por segundo. Se pausan con la pestaña oculta y quedan quietas si el sistema pide "reducir movimiento". |
+| `backdrop-filter` (CSS) | El efecto vidrio: desenfoca lo que está detrás de cada panel. |
+| `color-mix()` (CSS) | Hacer semitransparente el color de superficie de cada tema sin escribir colores aparte. |
+| View Transitions API | El fundido al cambiar de tema (`hooks/useTemaActivo.js`). Si el navegador no la tiene, el cambio es directo, igual sin parpadeo. |
+| SVG | El logo (`componentes/LogoKora.jsx` y `public/favicon.svg`): nítido en cualquier tamaño. |
+
 ---
 
 ## 8. Manual de instalación (desde cero en otra PC)
@@ -381,6 +395,7 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 | La base ya tiene un sitio instalado | Se corrió el instalador dos veces sobre la misma base | Usar otro nombre de base, o borrarla en phpMyAdmin |
 | Error de CORS en la consola del navegador | El frontend abrió en otro puerto (por ejemplo 5174) porque el 5173 estaba ocupado | Cerrar el otro `npm run dev` y volver a levantarlo |
 | El celular no abre la página, o dice "No se puede conectar con el servidor" | Otra red wifi, o el firewall de Windows bloquea a Node | Revisar el wifi. En *Firewall de Windows → Permitir una aplicación*, tildar **Node.js** en **Privada**, y que la red de la PC esté marcada como **Privada** |
+| El fondo animado va a los saltos | PC sin aceleración de video, o "Ahorro de batería" activado | Activar la aceleración por hardware del navegador, o elegir el tema **Alto contraste** (sin vidrio) |
 
 ---
 
@@ -405,13 +420,14 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 
 | | |
 |---|---|
-| **Login** <br><img src="docs/capturas/00-login.jpg" width="400"> | **Dashboard** <br><img src="docs/capturas/01-dashboard.jpg" width="400"> |
-| **Clientes** <br><img src="docs/capturas/02-clientes.jpg" width="400"> | **Conversaciones** <br><img src="docs/capturas/03-conversaciones.jpg" width="400"> |
-| **Mis Contenidos** <br><img src="docs/capturas/04-contenidos.jpg" width="400"> | **Compartir con otro usuario** <br><img src="docs/capturas/05-compartir.jpg" width="400"> |
-| **Usuarios (admin)** <br><img src="docs/capturas/06-usuarios.jpg" width="400"> | **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> |
-| **Configuración** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> | **Tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> |
+| **Login** <br><img src="docs/capturas/00-login.jpg" width="400"> | **Login con el tema oscuro** <br><img src="docs/capturas/11-login-oscuro.jpg" width="400"> |
+| **Dashboard** <br><img src="docs/capturas/01-dashboard.jpg" width="400"> | **Clientes** <br><img src="docs/capturas/02-clientes.jpg" width="400"> |
+| **Conversaciones** <br><img src="docs/capturas/03-conversaciones.jpg" width="400"> | **Mis Contenidos** <br><img src="docs/capturas/04-contenidos.jpg" width="400"> |
+| **Compartir (con la ✕ para dejar de compartir)** <br><img src="docs/capturas/05-compartir.jpg" width="400"> | **Usuarios (admin)** <br><img src="docs/capturas/06-usuarios.jpg" width="400"> |
+| **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> | **Configuración: mi cuenta, mi tema y el sitio** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> |
+| **Dashboard con el tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> | |
 
-<p align="center"><b>En el celular</b><br><img src="docs/capturas/10-celular.jpg" width="520"></p>
+<p align="center"><b>En el celular: login, Dashboard y menú desplegable</b><br><img src="docs/capturas/10-celular.jpg" width="620"></p>
 
 ---
 
@@ -434,7 +450,8 @@ Kora/
 │   ├── uploads/                 archivos subidos (no van a git)
 │   └── .env.example             modelo del .env (el real lo genera el instalador)
 └── client/                      SPA en React (Vite)
-    ├── public/temas/            hojas de estilo de los 3 temas
+    ├── index.html               aplica el último tema antes de que arranque React
+    ├── public/                  favicon.svg (logo) y temas/ (hojas de los 3 temas)
     └── src/
         ├── main.jsx / App.jsx   arranque, store y rutas
         ├── store/               slices de Redux: sesión, sitio, campana
@@ -442,7 +459,7 @@ Kora/
         ├── rutas/               RutaProtegida (sesión y rol)
         ├── layout/              estructura con menú y barra superior
         ├── paginas/             una por pantalla
-        ├── componentes/         piezas reutilizables (formularios, paneles, menú)
+        ├── componentes/         piezas reutilizables (formularios, paneles, menú, logo, ondas)
         ├── hooks/               useDatos, useTemaActivo, usePantallaAngosta
         └── utils/               formato de fechas, moneda y tamaños (Intl)
 ```
