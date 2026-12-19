@@ -80,4 +80,45 @@ async function yo(req, res) {
   res.json({ usuario: usuarioPublico(req.usuario) });
 }
 
-module.exports = { login, registro, yo };
+// PUT /api/auth/perfil — cada usuario edita su propia cuenta: nombre, email y contraseña.
+//   { nombre, email, contrasenaActual?, contrasenaNueva? }
+// Cambiar el email (que es con lo que se entra) o la contraseña exige la contraseña actual: si
+// alguien encuentra la sesión abierta en una PC ajena, no puede quedarse con la cuenta.
+// El nombre se puede cambiar sin ella. Rol y estado no se tocan acá: eso es del admin.
+async function actualizarPerfil(req, res) {
+  const nombre = texto(req.body?.nombre);
+  const email = texto(req.body?.email);
+  const contrasenaActual = typeof req.body?.contrasenaActual === 'string' ? req.body.contrasenaActual : '';
+  const contrasenaNueva = typeof req.body?.contrasenaNueva === 'string' ? req.body.contrasenaNueva : '';
+
+  validarNombre(nombre);
+  validarEmail(email);
+  if (contrasenaNueva) validarContrasena(contrasenaNueva);
+
+  // req.usuario viene del middleware sin el hash (defaultScope); para comparar hace falta pedirlo.
+  const usuario = await Usuario.scope('conContrasena').findByPk(req.usuario.id);
+  const cambiaEmail = email.toLowerCase() !== usuario.email.toLowerCase();
+
+  if (cambiaEmail || contrasenaNueva) {
+    // 400 y no 401: un 401 haría que el frontend cierre la sesión, y acá la sesión es válida; lo
+    // que está mal es el dato que se escribió en el formulario.
+    if (!contrasenaActual || !(await coincide(contrasenaActual, usuario.contrasena))) {
+      throw new ErrorHttp(400, 'La contraseña actual no es correcta.');
+    }
+  }
+
+  if (cambiaEmail) {
+    const ocupado = await Usuario.findOne({ where: { email } });
+    if (ocupado && ocupado.id !== usuario.id) {
+      throw new ErrorHttp(409, 'Ese email ya está registrado.');
+    }
+  }
+
+  const cambios = { nombre, email };
+  if (contrasenaNueva) cambios.contrasena = await hashear(contrasenaNueva);
+  await usuario.update(cambios);
+
+  res.json({ usuario: usuarioPublico(usuario) });
+}
+
+module.exports = { login, registro, yo, actualizarPerfil };

@@ -136,6 +136,30 @@ async function compartir(req, res) {
   res.json({ compartidos: nuevos.length, yaLoTenian: yaCompartidos.size });
 }
 
+// DELETE /api/contenidos/:id/compartir/:usuarioId — dejar de compartir con una persona.
+// Solo el autor. Se borra la fila de la tabla intermedia: el contenido sigue existiendo y el resto
+// de los destinatarios lo sigue viendo; esa persona deja de verlo al instante.
+async function dejarDeCompartir(req, res) {
+  const usuarioId = Number(req.params.usuarioId);
+  if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+    throw new ErrorHttp(400, 'El usuario no es válido.');
+  }
+
+  // Mismo criterio que para compartir: si no es mío, para mí "no existe" (404, no 403).
+  const contenido = await Contenido.findOne({ where: { id: req.id, usuarioId: req.usuario.id } });
+  if (!contenido) {
+    throw new ErrorHttp(404, 'Contenido no encontrado.');
+  }
+
+  const borradas = await ContenidoCompartido.destroy({ where: { contenidoId: contenido.id, usuarioId } });
+  if (borradas === 0) {
+    throw new ErrorHttp(404, 'Ese contenido no estaba compartido con ese usuario.');
+  }
+
+  // 204: salió bien y no hay nada que devolver.
+  res.status(204).end();
+}
+
 // GET /api/contenidos/compartidos — lo que otros compartieron conmigo.
 async function listarCompartidosConmigo(req, res) {
   const filas = await ContenidoCompartido.findAll({
@@ -259,6 +283,7 @@ module.exports = {
   crear,
   eliminar,
   compartir,
+  dejarDeCompartir,
   listarCompartidosConmigo,
   noLeidos,
   marcarLeidos,

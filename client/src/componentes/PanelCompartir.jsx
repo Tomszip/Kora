@@ -1,12 +1,13 @@
 // Panel para compartir un contenido con otros usuarios: busca por nombre o email, se eligen con
 // casillas y se envía. Es lo que pide la consigna: "compartirlo con usuarios que busquen".
 //   contenido    → el contenido a compartir (trae sus destinatarios actuales)
-//   alCompartir  → avisa al padre con los usuarios nuevos, para actualizar la lista
-//   alCerrar     → cierra el panel
+//   alCompartir        → avisa al padre con los usuarios nuevos, para actualizar la lista
+//   alDejarDeCompartir → avisa al padre que se le sacó el acceso a un usuario
+//   alCerrar           → cierra el panel
 import { useEffect, useState } from 'react';
 import { api, mensajeDeError } from '../api/cliente';
 
-export default function PanelCompartir({ contenido, alCompartir, alCerrar }) {
+export default function PanelCompartir({ contenido, alCompartir, alDejarDeCompartir, alCerrar }) {
   const [termino, setTermino] = useState('');
   const [resultados, setResultados] = useState([]);
   const [buscando, setBuscando] = useState(false);
@@ -15,6 +16,7 @@ export default function PanelCompartir({ contenido, alCompartir, alCerrar }) {
   const [elegidos, setElegidos] = useState(() => new Map());
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const [quitandoId, setQuitandoId] = useState(null); // a quién se le está sacando el acceso
 
   const yaLoTienen = new Set((contenido.destinatarios ?? []).map((u) => u.id));
   const corto = termino.trim().length < 2;
@@ -54,6 +56,20 @@ export default function PanelCompartir({ contenido, alCompartir, alCerrar }) {
     });
   }
 
+  // Dejar de compartir con una persona. No pide confirmación: se puede deshacer volviendo a
+  // compartir. Mientras tanto, la ✕ de esa persona queda deshabilitada (evita el doble clic).
+  async function quitar(usuario) {
+    setError('');
+    setQuitandoId(usuario.id);
+    try {
+      await api.delete(`/contenidos/${contenido.id}/compartir/${usuario.id}`);
+      alDejarDeCompartir(usuario);
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo dejar de compartir.'));
+    }
+    setQuitandoId(null);
+  }
+
   async function enviar() {
     setEnviando(true);
     setError('');
@@ -74,9 +90,17 @@ export default function PanelCompartir({ contenido, alCompartir, alCerrar }) {
         onChange={(e) => setTermino(e.target.value)} autoComplete="off" autoFocus />
 
       {yaLoTienen.size > 0 && (
-        <p className="text-secondary small mb-2">
-          Ya lo tienen: {contenido.destinatarios.map((u) => u.nombre).join(', ')}
-        </p>
+        <div className="d-flex flex-wrap align-items-center gap-1 mb-2">
+          <span className="text-secondary small me-1">Ya lo tienen:</span>
+          {contenido.destinatarios.map((u) => (
+            <span className="k-tag k-tag-neutral d-inline-flex align-items-center gap-1" key={u.id}>
+              {u.nombre}
+              <button type="button" className="btn-close k-tag-quitar" disabled={quitandoId === u.id}
+                onClick={() => quitar(u)} aria-label={`Dejar de compartir con ${u.nombre}`}
+                title={`Dejar de compartir con ${u.nombre}`} />
+            </span>
+          ))}
+        </div>
       )}
 
       {!corto && !buscando && resultados.length === 0 && (

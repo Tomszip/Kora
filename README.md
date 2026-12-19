@@ -71,7 +71,7 @@ flowchart LR
 | Parte | Carpeta | Tecnologías | Puerto |
 |---|---|---|---|
 | **Frontend** | `client/` | React 19 con Vite, Redux Toolkit, React Router, axios, Bootstrap 5 | 5173 |
-| **Backend (API REST)** | `server/` | Node.js, Express 5, Sequelize + mysql2, JWT, bcrypt, multer | 3000 |
+| **Backend (API REST)** | `server/` | Node.js, Express 5, Sequelize + mysql2, JWT, bcrypt, multer, helmet | 3000 |
 | **Base de datos** | — | MySQL / MariaDB (la de XAMPP) | 3306 |
 
 **Cómo viaja un pedido**, por ejemplo al iniciar sesión y después pedir los clientes:
@@ -149,12 +149,12 @@ Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes
 | Dashboard | Todos | Métricas propias, actividad reciente con enlaces y últimos archivos. |
 | Clientes | Todos | ABM de la cartera propia, con buscador y estados. |
 | Conversaciones | Todos | Chat por cliente: Enter envía y Shift+Enter baja de línea. Estados nuevo, en curso y cerrado (cerrado no acepta mensajes). |
-| Mis Contenidos | Todos | Subir texto, imagen o archivo, con categoría. Compartir buscando usuarios. Pestaña "Compartido conmigo" y descarga. |
+| Mis Contenidos | Todos | Subir texto, imagen o archivo, con categoría. Compartir buscando usuarios y dejar de compartir con cada uno. Pestaña "Compartido conmigo" y descarga. |
 | Campana y buscador | Todos | La campana cuenta lo compartido sin leer. El buscador encuentra clientes, contenidos y, si sos admin, usuarios. |
 | Usuarios | Admin | ABM con filtros por rol y estado. Desactivar corta la sesión enseguida. |
 | Categorías | Admin | ABM. No permite nombres repetidos. |
 | Moderación | Admin | Todas las publicaciones, con filtros. Ocultar y mostrar (reversible) o eliminar. |
-| Configuración | Todos / Admin | Tema personal. El admin cambia también el nombre y el tema del sitio. |
+| Configuración | Todos / Admin | Mi cuenta (nombre, email y contraseña) y tema personal. El admin cambia también el nombre y el tema del sitio. |
 
 ---
 
@@ -162,6 +162,8 @@ Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes
 
 - **Contraseñas** guardadas con **bcrypt** (hash con sal). Nunca se devuelven ni se guardan en texto plano.
 - **JWT** firmado con un secreto aleatorio que genera el instalador. Si alguien modifica el token, la firma no coincide y el backend responde 401.
+- **Límite de intentos** (*express-rate-limit*): después de 10 intentos fallidos de login en 15 minutos desde la misma IP, el backend responde 429 sin revisar la contraseña. Frena a quien prueba claves al azar (fuerza bruta). Lo mismo para la contraseña actual en "Mi cuenta".
+- **Cambiar el email o la contraseña** desde "Mi cuenta" pide la contraseña actual: una sesión olvidada abierta no alcanza para quedarse con la cuenta.
 - En **cada pedido** el backend relee el usuario: si fue desactivado o borrado, la sesión se corta aunque el token siga vigente.
 - **Permisos en el backend**, no solo en la pantalla:
   - `requerirAutenticacion` responde 401 sin token;
@@ -176,6 +178,7 @@ Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes
 - **Sin XSS:** React escapa todo lo que dibuja, y el proyecto no usa `dangerouslySetInnerHTML`.
 - **Configuración:**
   - CORS abierto solo al origen del frontend;
+  - **encabezados de seguridad** con *helmet*: `X-Content-Type-Options: nosniff`, `Content-Security-Policy`, `X-Frame-Options` (nadie mete la API en un iframe), `Strict-Transport-Security`, `Referrer-Policy` y `Cross-Origin-Resource-Policy` (solo el propio sitio pide los archivos);
   - cabecera `x-powered-by` desactivada;
   - cuerpo JSON limitado a 100 KB;
   - el `.env` con los secretos nunca se sube a git.
@@ -191,6 +194,7 @@ Todas las rutas empiezan con `/api`. Las marcadas 🔓 no piden token y las 👑
 | POST | `/auth/registro` 🔓 | Crear cuenta |
 | POST | `/auth/login` 🔓 | Iniciar sesión (devuelve el JWT) |
 | GET | `/auth/yo` | Usuario del token |
+| PUT | `/auth/perfil` | Editar mi nombre, email y contraseña |
 | GET / POST | `/clientes` | Listar / crear clientes propios |
 | GET / PUT / DELETE | `/clientes/:id` | Ver / editar / borrar uno |
 | GET / POST | `/conversaciones` | Listar / abrir con un cliente |
@@ -200,6 +204,7 @@ Todas las rutas empiezan con `/api`. Las marcadas 🔓 no piden token y las 👑
 | GET / POST | `/contenidos` | Mis contenidos / subir (multipart) |
 | DELETE | `/contenidos/:id` | Borrar (autor o admin) |
 | POST | `/contenidos/:id/compartir` | Compartir con usuarios |
+| DELETE | `/contenidos/:id/compartir/:usuarioId` | Dejar de compartir con uno |
 | GET | `/contenidos/:id/archivo` | Ver o descargar el archivo (con permisos) |
 | GET | `/contenidos/compartidos` | Compartidos conmigo |
 | GET | `/contenidos/compartidos/no-leidos` | Contador de la campana |
@@ -230,6 +235,7 @@ Códigos de respuesta usados:
 | 403 | Sin permiso, o cuenta inactiva al iniciar sesión |
 | 404 | No existe o no es tuyo |
 | 409 | Conflicto: email o nombre repetido, conversación cerrada |
+| 429 | Demasiados intentos fallidos: esperar 15 minutos |
 
 ---
 
@@ -248,6 +254,8 @@ Todas se instalan con `npm install`; las versiones exactas quedan en cada `packa
 | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) | 3.0 | Hash de contraseñas. |
 | [multer](https://github.com/expressjs/multer) | 2.5 | Recibir archivos en formularios multipart. |
 | [cors](https://github.com/expressjs/cors) | 2.8 | Permitir solo al frontend consumir la API desde el navegador. |
+| [helmet](https://helmetjs.github.io) | 9.0 | Encabezados HTTP de seguridad en todas las respuestas. |
+| [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) | 8.7 | Limitar los intentos fallidos de login (fuerza bruta). |
 | [dotenv](https://github.com/motdotla/dotenv) | 18.0 | Leer la configuración y los secretos del archivo `.env`. |
 
 **Frontend (`client/`)**
@@ -381,10 +389,10 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 1. **Crear una cuenta:** en la pantalla de inicio, "Registrate". También la puede crear el admin desde Usuarios.
 2. **Clientes:** "Nuevo cliente", completar y guardar. El lápiz edita y el tacho borra (con confirmación).
 3. **Conversaciones:** "Nueva conversación" y elegir el cliente. Escribir y Enter. Con los botones del encabezado se marca *en curso*, se *cierra* o se *reabre*.
-4. **Mis Contenidos:** elegir tipo (texto, imagen o archivo), título y categoría, y "Subir contenido". Para compartir, tocar el ícono de compartir, buscar a la persona por nombre o email, marcarla y "Compartir".
+4. **Mis Contenidos:** elegir tipo (texto, imagen o archivo), título y categoría, y "Subir contenido". Para compartir, tocar el ícono de compartir, buscar a la persona por nombre o email, marcarla y "Compartir". Con la ✕ junto a cada nombre en "Ya lo tienen" se le saca el acceso.
 5. **Lo que te comparten:** la campana de arriba muestra cuántos hay sin leer; al tocarla se abre "Compartido conmigo", donde se puede descargar cada uno.
 6. **Buscador de arriba:** encuentra clientes y contenidos (el admin también usuarios) y lleva a cada uno.
-7. **Configuración:** elegir el tema propio, o "usar el del sitio".
+7. **Configuración:** en "Mi cuenta", cambiar nombre, email o contraseña (para el email y la contraseña pide la actual). Abajo, elegir el tema propio o "usar el del sitio".
 8. **Solo admin:**
    - **Usuarios:** crear, editar rol y estado, cambiar contraseña o eliminar.
    - **Categorías:** ABM.
@@ -443,7 +451,7 @@ Kora/
 
 ## 12. Pruebas
 
-El backend tiene **49 pruebas automáticas**. Levantan la API real y le hacen pedidos HTTP: login, permisos, aislamiento entre usuarios, validaciones, archivos, moderación y temas.
+El backend tiene **53 pruebas automáticas**. Levantan la API real y le hacen pedidos HTTP: login, perfil, permisos, aislamiento entre usuarios, validaciones, archivos, compartir y dejar de compartir, moderación, temas, encabezados de seguridad y límite de intentos.
 
 ```powershell
 cd server

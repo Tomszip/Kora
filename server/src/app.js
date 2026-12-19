@@ -4,12 +4,22 @@
 // El orden importa: Express pasa cada pedido por los middlewares en el orden en que se registran.
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const { origenCliente } = require('./config/entorno');
 const { esOrigenPermitido } = require('./utils/origenes');
 const rutas = require('./routes');
 const { rutaNoEncontrada, manejarErrores } = require('./middlewares/errores');
 
 const app = express();
+
+// helmet agrega encabezados de seguridad a todas las respuestas. Entre otros:
+// - X-Content-Type-Options: nosniff → el navegador no "adivina" el tipo de un archivo (un .txt con
+//   HTML adentro no se ejecuta como página).
+// - X-Frame-Options / frame-ancestors → nadie puede meter la API dentro de un iframe ajeno.
+// - Strict-Transport-Security, Referrer-Policy y una Content-Security-Policy estricta.
+// crossOriginResourcePolicy 'same-site': el frontend (puerto 5173) y la API (3000) están en el mismo
+// "sitio" (mismo host, distinto puerto), así que puede pedir archivos; otra página web no.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' } }));
 
 // El frontend (localhost:5173) y la API (localhost:3000) son orígenes distintos y el navegador
 // bloquea las respuestas entre ellos salvo que la API lo permita. En PW1 se permitía a cualquiera

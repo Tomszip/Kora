@@ -14,6 +14,7 @@ const { manejarErrores } = require('../src/middlewares/errores');
 const { Usuario } = require('../src/models');
 
 const cuenta = datosUsuarioPrueba('auth');
+const otraCuenta = datosUsuarioPrueba('authOtra'); // para probar un email ya ocupado
 let api;
 let token;
 
@@ -39,7 +40,7 @@ before(() => {
 after(async () => {
   await api.cerrar();
   servidorAdmin.close();
-  await limpiar([cuenta.email]);
+  await limpiar([cuenta.email, otraCuenta.email]);
 });
 
 test('registro: crea un usuario común aunque el cuerpo pida rol admin', async () => {
@@ -109,6 +110,46 @@ test('requerirAdmin: 403 al usuario común; el rol se lee de la base y no del to
   assert.equal(await pedirSoloAdmin(token), 200);
 });
 
+// Perfil: el nombre se cambia libre; email y contraseña piden la contraseña actual. Con la
+// contraseña actual mal se responde 400 (no 401, que cerraría la sesión en el frontend).
+test('perfil: cambia el nombre libre y pide la contraseña actual para email y contraseña', async () => {
+  const ruta = '/auth/perfil';
+  assert.equal((await api.pedir('PUT', ruta, { cuerpo: { nombre: 'x', email: cuenta.email } })).estado, 401);
+
+  const soloNombre = await api.pedir('PUT', ruta, { token, cuerpo: { nombre: 'Nombre nuevo', email: cuenta.email } });
+  assert.equal(soloNombre.estado, 200);
+  assert.equal(soloNombre.cuerpo.usuario.nombre, 'Nombre nuevo');
+  assert.equal(soloNombre.cuerpo.usuario.contrasena, undefined, 'el hash nunca sale');
+
+  const emailNuevo = `cambiado_${cuenta.email}`;
+  const sinClave = await api.pedir('PUT', ruta, { token, cuerpo: { nombre: 'Nombre nuevo', email: emailNuevo } });
+  assert.equal(sinClave.estado, 400);
+  const claveMala = await api.pedir('PUT', ruta, { token, cuerpo: { nombre: 'Nombre nuevo', email: emailNuevo, contrasenaActual: 'mala' } });
+  assert.equal(claveMala.estado, 400);
+  assert.equal((await api.pedir('PUT', ruta, { token, cuerpo: { nombre: '', email: cuenta.email } })).estado, 400);
+
+  await api.pedir('POST', '/auth/registro', { cuerpo: otraCuenta });
+  const ocupado = await api.pedir('PUT', ruta, { token, cuerpo: { nombre: 'x', email: otraCuenta.email, contrasenaActual: cuenta.contrasena } });
+  assert.equal(ocupado.estado, 409);
+
+  const corta = await api.pedir('PUT', ruta, {
+    token, cuerpo: { nombre: 'x', email: cuenta.email, contrasenaActual: cuenta.contrasena, contrasenaNueva: '123' },
+  });
+  assert.equal(corta.estado, 400);
+
+  // Cambio de contraseña: la vieja deja de servir y la nueva entra.
+  const nueva = `${cuenta.contrasena}-nueva`;
+  const cambio = await api.pedir('PUT', ruta, {
+    token, cuerpo: { nombre: 'Nombre nuevo', email: cuenta.email, contrasenaActual: cuenta.contrasena, contrasenaNueva: nueva },
+  });
+  assert.equal(cambio.estado, 200);
+  const conVieja = await api.pedir('POST', '/auth/login', { cuerpo: { email: cuenta.email, contrasena: cuenta.contrasena } });
+  assert.equal(conVieja.estado, 401);
+  cuenta.contrasena = nueva;
+  const conNueva = await api.pedir('POST', '/auth/login', { cuerpo: { email: cuenta.email, contrasena: nueva } });
+  assert.equal(conNueva.estado, 200);
+});
+
 test('un usuario desactivado queda afuera al instante', async () => {
   await Usuario.update({ estado: 'inactivo' }, { where: { email: cuenta.email } });
   assert.equal((await api.pedir('GET', '/auth/yo', { token })).estado, 401);
@@ -118,4 +159,28 @@ test('un usuario desactivado queda afuera al instante', async () => {
 
 test('una ruta inexistente devuelve 404', async () => {
   assert.equal((await api.pedir('GET', '/no-existe')).estado, 404);
+});
+
+test('helmet: las respuestas llevan encabezados de seguridad', async () => {
+  const { encabezados } = await api.pedir('GET', '/no-existe');
+  assert.equal(encabezados.get('x-content-type-options'), 'nosniff');
+  assert.equal(encabezados.get('x-frame-options'), 'SAMEORIGIN');
+  assert.equal(encabezados.get('x-powered-by'), null, 'no se anuncia Express');
+  assert.ok(encabezados.get('content-security-policy'));
+});
+
+// Tiene que ir última: deja la IP de las pruebas bloqueada para el login durante 15 minutos.
+test('límite de intentos: después de 10 logins fallidos, el login responde 429', async () => {
+  const estados = [];
+  for (let i = 0; i < 12; i += 1) {
+    const { estado } = await api.pedir('POST', '/auth/login', { cuerpo: { email: 'nadie@kora.test', contrasena: 'x' } });
+    estados.push(estado);
+  }
+  assert.ok(estados.includes(401), 'los primeros intentos llegan al controlador');
+  assert.equal(estados.at(-1), 429);
+
+  // Bloqueada la IP, ni siquiera la contraseña correcta pasa: el pedido no llega al controlador.
+  const correcto = await api.pedir('POST', '/auth/login', { cuerpo: { email: cuenta.email, contrasena: cuenta.contrasena } });
+  assert.equal(correcto.estado, 429);
+  assert.match(correcto.cuerpo.mensaje, /Demasiados intentos/);
 });

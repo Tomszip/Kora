@@ -4,6 +4,7 @@
 //   POST   /api/contenidos                          → subir (formulario multipart con "archivo")
 //   DELETE /api/contenidos/:id                      → borrar (autor o admin)
 //   POST   /api/contenidos/:id/compartir            → compartir con usuarios
+//   DELETE /api/contenidos/:id/compartir/:usuarioId → dejar de compartir con una persona
 //   GET    /api/contenidos/:id/archivo              → ver/descargar el archivo (con permisos)
 //   GET    /api/contenidos/compartidos              → compartidos conmigo
 //   GET    /api/contenidos/compartidos/no-leidos    → contador de la campana
@@ -33,6 +34,7 @@ router.get('/', controlador.listarMios);
 router.post('/', subirArchivo, validarContenido, controlador.crear);
 router.delete('/:id', validarId, controlador.eliminar);
 router.post('/:id/compartir', validarId, controlador.compartir);
+router.delete('/:id/compartir/:usuarioId', validarId, controlador.dejarDeCompartir);
 router.get('/:id/archivo', validarId, controlador.descargarArchivo);
 router.patch('/:id/estado', validarId, requerirAdmin, controlador.cambiarEstado);
 

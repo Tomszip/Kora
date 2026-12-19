@@ -162,6 +162,24 @@ test('descargar archivo: autor, destinatario y admin sí; un ajeno no', async ()
   assert.equal((await api.pedir('GET', `/contenidos/${idTexto}/archivo`, { token: A.token })).estado, 404, 'un texto no tiene archivo');
 });
 
+test('dejar de compartir: solo el autor; el destinatario deja de verlo al instante', async () => {
+  const ruta = `/contenidos/${idTexto}/compartir/${B.usuario.id}`;
+  assert.equal((await api.pedir('DELETE', ruta, { token: B.token })).estado, 404, 'el destinatario no puede');
+  assert.equal((await api.pedir('DELETE', ruta, { token: C.token })).estado, 404, 'un ajeno tampoco');
+  assert.equal((await api.pedir('DELETE', `/contenidos/${idTexto}/compartir/abc`, { token: A.token })).estado, 400);
+  assert.equal((await api.pedir('DELETE', `/contenidos/${idTexto}/compartir/${C.usuario.id}`, { token: A.token })).estado, 404, 'con C no estaba compartido');
+
+  assert.equal((await api.pedir('DELETE', ruta, { token: A.token })).estado, 204);
+  assert.equal((await api.pedir('GET', '/contenidos/compartidos', { token: B.token })).cuerpo.some((c) => c.id === idTexto), false);
+  const texto = (await api.pedir('GET', '/contenidos', { token: A.token })).cuerpo.find((c) => c.id === idTexto);
+  assert.deepEqual(texto.destinatarios, []);
+  assert.equal((await api.pedir('DELETE', ruta, { token: A.token })).estado, 404, 'la segunda vez ya no está');
+
+  // Se puede volver a compartir (y vuelve a llegar como nuevo).
+  const otraVez = await api.pedir('POST', `/contenidos/${idTexto}/compartir`, { token: A.token, cuerpo: { usuarioIds: [B.usuario.id] } });
+  assert.deepEqual(otraVez.cuerpo, { compartidos: 1, yaLoTenian: 0 });
+});
+
 test('moderación: solo el admin; un contenido oculto desaparece para todos menos el admin', async () => {
   assert.equal((await api.pedir('GET', '/contenidos/todos', { token: A.token })).estado, 403);
   assert.equal((await api.pedir('PATCH', `/contenidos/${idImagen}/estado`, { token: A.token, cuerpo: { estado: 'oculto' } })).estado, 403);

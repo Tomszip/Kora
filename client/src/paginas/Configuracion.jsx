@@ -1,5 +1,6 @@
-// Configuración: cada usuario elige SU tema (solo cambia lo que ve él) y el admin, además, el nombre
-// del sitio y el tema por defecto (lo que ven todos los que no eligieron uno propio).
+// Configuración: cada usuario edita SU cuenta (nombre, email y contraseña) y elige SU tema (solo
+// cambia lo que ve él). El admin, además, el nombre del sitio y el tema por defecto (lo que ven
+// todos los que no eligieron uno propio).
 //
 // No hace falta recargar nada después de guardar: se actualiza el store de Redux (sitioSlice) y el
 // hook useTemaActivo, que está escuchando ese dato, cambia la hoja de estilos y el título solo.
@@ -7,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { api, mensajeDeError } from '../api/cliente';
 import { configuracionActualizada, miTemaActualizado } from '../store/sitioSlice';
+import { actualizarUsuario } from '../store/sesionSlice';
 
 // Los colores de muestra van a mano a propósito: enseñan cómo se ve OTRO tema, así que no pueden
 // salir de las variables CSS del tema activo. Mitad fondo, mitad acento.
@@ -106,9 +108,11 @@ export default function Configuracion() {
       <div className="mb-4">
         <h1 className="h3 mb-1">Configuración</h1>
         <p className="text-secondary mb-0">
-          {esAdmin ? 'Tu tema personal y la configuración general del sitio' : 'Elegí cómo querés ver el sitio'}
+          {esAdmin ? 'Tu cuenta, tu tema personal y la configuración general del sitio' : 'Tu cuenta y cómo querés ver el sitio'}
         </p>
       </div>
+
+      <MiCuenta />
 
       {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
       {exito && <div className="alert alert-success py-2 small" role="status">{exito}</div>}
@@ -180,6 +184,114 @@ export default function Configuracion() {
         </div>
       )}
     </>
+  );
+}
+
+// Mi cuenta: nombre, email y contraseña del usuario logueado (PUT /auth/perfil). Tiene sus propios
+// mensajes de error y éxito para que no se mezclen con los de los temas.
+// Cambiar el email o la contraseña pide la contraseña actual; el backend lo vuelve a exigir.
+function MiCuenta() {
+  const dispatch = useDispatch();
+  const usuario = useSelector((s) => s.sesion.usuario);
+  const [datos, setDatos] = useState({
+    nombre: usuario?.nombre ?? '',
+    email: usuario?.email ?? '',
+    contrasenaNueva: '',
+    confirmar: '',
+    contrasenaActual: '',
+  });
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState('');
+  const [exito, setExito] = useState('');
+
+  // Derivado: la contraseña actual solo se pide cuando hace falta.
+  const cambiaEmail = datos.email.trim().toLowerCase() !== (usuario?.email ?? '').toLowerCase();
+  const pideActual = cambiaEmail || datos.contrasenaNueva !== '';
+
+  function cambiar(e) {
+    setDatos((anterior) => ({ ...anterior, [e.target.name]: e.target.value }));
+  }
+
+  async function guardar(e) {
+    e.preventDefault();
+    setError('');
+    setExito('');
+    if (!datos.nombre.trim() || !datos.email.trim()) return setError('El nombre y el email son obligatorios.');
+    if (datos.contrasenaNueva) {
+      if (datos.contrasenaNueva.length < 6 || datos.contrasenaNueva.length > 72) {
+        return setError('La contraseña nueva debe tener entre 6 y 72 caracteres.');
+      }
+      if (datos.contrasenaNueva !== datos.confirmar) return setError('Las contraseñas nuevas no coinciden.');
+    }
+    if (pideActual && !datos.contrasenaActual) {
+      return setError('Para cambiar el email o la contraseña, escribí tu contraseña actual.');
+    }
+
+    setGuardando(true);
+    try {
+      const cuerpo = { nombre: datos.nombre.trim(), email: datos.email.trim() };
+      if (pideActual) cuerpo.contrasenaActual = datos.contrasenaActual;
+      if (datos.contrasenaNueva) cuerpo.contrasenaNueva = datos.contrasenaNueva;
+      const { data } = await api.put('/auth/perfil', cuerpo);
+      // Se actualiza la sesión en Redux: el nombre del menú y de la barra cambian al instante, y el
+      // store lo guarda en localStorage. Las contraseñas se borran del formulario.
+      dispatch(actualizarUsuario({ nombre: data.usuario.nombre, email: data.usuario.email }));
+      setDatos({ nombre: data.usuario.nombre, email: data.usuario.email, contrasenaNueva: '', confirmar: '', contrasenaActual: '' });
+      setExito(datos.contrasenaNueva ? 'Tus datos y tu contraseña nueva quedaron guardados.' : 'Tus datos quedaron guardados.');
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudieron guardar tus datos.'));
+    }
+    setGuardando(false);
+  }
+
+  return (
+    <section className="card p-4 mb-4" aria-labelledby="titulo-mi-cuenta">
+      <h2 className="h6 mb-1" id="titulo-mi-cuenta">Mi cuenta</h2>
+      <p className="text-secondary small mb-3">Tus datos para entrar al sitio. La contraseña nueva es opcional.</p>
+
+      {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
+      {exito && <div className="alert alert-success py-2 small" role="status">{exito}</div>}
+
+      <form onSubmit={guardar} noValidate>
+        <div className="row g-3 mb-3">
+          <div className="col-12 col-md-6">
+            <label className="form-label" htmlFor="cuenta-nombre">Nombre</label>
+            <input id="cuenta-nombre" name="nombre" className="form-control" value={datos.nombre}
+              onChange={cambiar} maxLength={100} autoComplete="name" />
+          </div>
+          <div className="col-12 col-md-6">
+            <label className="form-label" htmlFor="cuenta-email">Email</label>
+            <input id="cuenta-email" name="email" type="email" className="form-control" value={datos.email}
+              onChange={cambiar} maxLength={150} autoComplete="email" autoCapitalize="none" />
+          </div>
+          <div className="col-12 col-md-6">
+            <label className="form-label" htmlFor="cuenta-nueva">
+              Contraseña nueva <span className="text-secondary fw-normal">(vacía = no cambiarla)</span>
+            </label>
+            <input id="cuenta-nueva" name="contrasenaNueva" type="password" className="form-control"
+              value={datos.contrasenaNueva} onChange={cambiar} placeholder="Mínimo 6 caracteres" autoComplete="new-password" />
+          </div>
+          <div className="col-12 col-md-6">
+            <label className="form-label" htmlFor="cuenta-confirmar">Repetir contraseña nueva</label>
+            <input id="cuenta-confirmar" name="confirmar" type="password" className="form-control"
+              value={datos.confirmar} onChange={cambiar} disabled={!datos.contrasenaNueva} autoComplete="new-password" />
+          </div>
+          {/* Solo aparece si cambia el email o la contraseña: para cambiar el nombre no hace falta. */}
+          {pideActual && (
+            <div className="col-12 col-md-6">
+              <label className="form-label" htmlFor="cuenta-actual">Contraseña actual</label>
+              <input id="cuenta-actual" name="contrasenaActual" type="password" className="form-control"
+                value={datos.contrasenaActual} onChange={cambiar} autoComplete="current-password"
+                placeholder="Para confirmar que sos vos" />
+            </div>
+          )}
+        </div>
+        <button type="submit" className="btn btn-dark" disabled={guardando}>
+          {guardando && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
+          Guardar mis datos
+        </button>
+      </form>
+    </section>
   );
 }
 

@@ -128,6 +128,15 @@ function MisPublicaciones() {
     setAviso(`«${contenido.titulo}» se compartió con ${usuarios.map((u) => u.nombre).join(', ')}.`);
   }
 
+  // Se saca a esa persona de los destinatarios del contenido. El panel queda abierto, por si se
+  // quiere sacar a alguien más o compartir con otro.
+  function dejoDeCompartir(contenido, usuario) {
+    setContenidos((lista) => lista.map((c) => (c.id === contenido.id
+      ? { ...c, destinatarios: (c.destinatarios ?? []).filter((d) => d.id !== usuario.id) }
+      : c)));
+    setAviso(`${usuario.nombre} ya no tiene acceso a «${contenido.titulo}».`);
+  }
+
   return (
     <>
       {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
@@ -175,6 +184,7 @@ function MisPublicaciones() {
               />
               {compartiendoId === c.id && (
                 <PanelCompartir contenido={c} alCompartir={(usuarios) => compartido(c, usuarios)}
+                  alDejarDeCompartir={(usuario) => dejoDeCompartir(c, usuario)}
                   alCerrar={() => setCompartiendoId(null)} />
               )}
             </div>
