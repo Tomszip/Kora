@@ -8,6 +8,7 @@ import { descargarContenido } from '../api/archivos';
 import { useDatos } from '../hooks/useDatos';
 import ImagenProtegida from '../componentes/ImagenProtegida';
 import { formatearFechaHora, inicial } from '../utils/formato';
+import Selector from '../componentes/controles/Selector';
 
 // Ícono de Bootstrap Icons según el tipo de contenido (las imágenes muestran su miniatura).
 const ICONOS = { texto: 'bi-file-text', imagen: 'bi-file-image', archivo: 'bi-file-earmark' };
@@ -85,12 +86,9 @@ export default function Moderacion() {
           <input type="search" className="k-search-input" placeholder="Buscar por título o autor" aria-label="Buscar contenidos"
             value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         </div>
-        <select className="form-select form-select-sm" style={{ maxWidth: 170 }} value={estado}
-          onChange={(e) => setEstado(e.target.value)} aria-label="Filtrar por estado">
-          <option value="">Todos los estados</option>
-          <option value="visible">Visibles</option>
-          <option value="oculto">Ocultos</option>
-        </select>
+        <Selector chico value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Filtrar por estado" opciones={[
+          { valor: '', texto: 'Todos los estados' }, { valor: 'visible', texto: 'Visibles' }, { valor: 'oculto', texto: 'Ocultos' },
+        ]} />
         {!cargando && <span className="text-secondary small">{filtrados.length} de {contenidos.length} · {ocultos} oculto{ocultos === 1 ? '' : 's'}</span>}
       </div>
 

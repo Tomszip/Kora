@@ -37,7 +37,7 @@ before(async () => {
   const t = A.token;
   const cliente = { email: 'c@empresa.com', telefono: '11 5555-0000', empresa: 'Acme' };
   const { cuerpo: ana } = await api.pedir('POST', '/clientes', { token: t, cuerpo: { ...cliente, nombre: `Ana ${CLAVE}`, estado: 'activo' } });
-  await api.pedir('POST', '/clientes', { token: t, cuerpo: { ...cliente, nombre: 'Beto' } });
+  await api.pedir('POST', '/clientes', { token: t, cuerpo: { ...cliente, nombre: 'Beto', email: 'beto@empresa.com' } });
   const { cuerpo: conversacion } = await api.pedir('POST', '/conversaciones', { token: t, cuerpo: { clienteId: ana.id } });
   await api.pedir('POST', `/conversaciones/${conversacion.id}/mensajes`, { token: t, cuerpo: { texto: 'Hola' } });
   await api.pedir('POST', '/contenidos', { token: t, cuerpo: formulario({ titulo: `Nota ${CLAVE}`, tipo: 'texto', texto: 'algo' }) });

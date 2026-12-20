@@ -3,11 +3,12 @@
 // borrarse a sí mismo (así el sistema nunca se queda sin administradores).
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import EnlaceSuave from '../componentes/EnlaceSuave';
 import { api, mensajeDeError } from '../api/cliente';
 import { useDatos } from '../hooks/useDatos';
 import { actualizarUsuario } from '../store/sesionSlice';
 import { formatearFechaHora, inicial } from '../utils/formato';
+import Selector from '../componentes/controles/Selector';
 
 export default function Usuarios() {
   const dispatch = useDispatch();
@@ -111,18 +112,12 @@ export default function Usuarios() {
           <input type="search" name="texto" className="k-search-input" placeholder="Buscar por nombre o email"
             aria-label="Buscar usuarios" value={filtros.texto} onChange={cambiarFiltro} />
         </div>
-        <select name="rol" className="form-select form-select-sm" style={{ maxWidth: 170 }} value={filtros.rol}
-          onChange={cambiarFiltro} aria-label="Filtrar por rol">
-          <option value="">Todos los roles</option>
-          <option value="admin">Administradores</option>
-          <option value="usuario">Usuarios</option>
-        </select>
-        <select name="estado" className="form-select form-select-sm" style={{ maxWidth: 170 }} value={filtros.estado}
-          onChange={cambiarFiltro} aria-label="Filtrar por estado">
-          <option value="">Todos los estados</option>
-          <option value="activo">Activos</option>
-          <option value="inactivo">Inactivos</option>
-        </select>
+        <Selector chico name="rol" value={filtros.rol} onChange={cambiarFiltro} aria-label="Filtrar por rol" opciones={[
+          { valor: '', texto: 'Todos los roles' }, { valor: 'admin', texto: 'Administradores' }, { valor: 'usuario', texto: 'Usuarios' },
+        ]} />
+        <Selector chico name="estado" value={filtros.estado} onChange={cambiarFiltro} aria-label="Filtrar por estado" opciones={[
+          { valor: '', texto: 'Todos los estados' }, { valor: 'activo', texto: 'Activos' }, { valor: 'inactivo', texto: 'Inactivos' },
+        ]} />
         {!cargando && <span className="text-secondary small">{filtrados.length} de {usuarios.length}</span>}
       </div>
 
@@ -176,7 +171,7 @@ export default function Usuarios() {
                       <td className="py-3 small d-none d-lg-table-cell">
                         {/* Desde acá se va a Moderación filtrada por este usuario (?usuarioId=). */}
                         {u.cantidadContenidos > 0
-                          ? <Link to={`/moderacion?usuarioId=${u.id}`}>{u.cantidadContenidos} · ver</Link>
+                          ? <EnlaceSuave to={`/moderacion?usuarioId=${u.id}`}>{u.cantidadContenidos} · ver</EnlaceSuave>
                           : <span className="text-secondary">0</span>}
                       </td>
                       <td className="py-3 text-secondary small text-nowrap d-none d-xl-table-cell">
@@ -270,18 +265,16 @@ function FormularioUsuario({ usuario, esYo, guardando, alGuardar, alCancelar }) 
           </div>
           <div className="col-6 col-md-4">
             <label className="form-label" htmlFor="usu-rol">Rol</label>
-            <select id="usu-rol" name="rol" className="form-select" value={datos.rol} onChange={cambiar} disabled={esYo}>
-              <option value="usuario">Usuario</option>
-              <option value="admin">Administrador</option>
-            </select>
+            <Selector id="usu-rol" name="rol" value={datos.rol} onChange={cambiar} disabled={esYo} opciones={[
+              { valor: 'usuario', texto: 'Usuario' }, { valor: 'admin', texto: 'Administrador' },
+            ]} />
           </div>
           {usuario && (
             <div className="col-6 col-md-4">
               <label className="form-label" htmlFor="usu-estado">Estado</label>
-              <select id="usu-estado" name="estado" className="form-select" value={datos.estado} onChange={cambiar} disabled={esYo}>
-                <option value="activo">Activo</option>
-                <option value="inactivo">Inactivo (no puede entrar)</option>
-              </select>
+              <Selector id="usu-estado" name="estado" value={datos.estado} onChange={cambiar} disabled={esYo} opciones={[
+                { valor: 'activo', texto: 'Activo' }, { valor: 'inactivo', texto: 'Inactivo (no puede entrar)' },
+              ]} />
             </div>
           )}
           {esYo && (

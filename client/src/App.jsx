@@ -14,6 +14,8 @@ import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import SitioNoDisponible from './paginas/SitioNoDisponible';
 import Configuracion from './paginas/Configuracion';
+import Perfil from './paginas/Perfil';
+import CartelesTitulo from './componentes/controles/CartelesTitulo';
 import Dashboard from './paginas/Dashboard';
 import Clientes from './paginas/Clientes';
 import Conversaciones from './paginas/Conversaciones';
@@ -45,30 +47,35 @@ export default function App() {
   if (estado === 'error' || !configuracion?.instalado) return <SitioNoDisponible />;
 
   return (
-    <Routes>
-      <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route path="/registro" element={token ? <Navigate to="/dashboard" replace /> : <Registro />} />
+    <>
+      {/* Carteles con el estilo del sitio para todos los title (ver el componente). */}
+      <CartelesTitulo />
+      <Routes>
+        <Route path="/login" element={token ? <Navigate to="/dashboard" replace /> : <Login />} />
+        <Route path="/registro" element={token ? <Navigate to="/dashboard" replace /> : <Registro />} />
 
-      {/* Rutas anidadas: RutaProtegida decide si se puede pasar, MainLayout dibuja el menú y la
-          barra, y la página hija aparece en el <Outlet /> de cada uno. */}
-      <Route element={<RutaProtegida />}>
-        <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/conversaciones" element={<Conversaciones />} />
-          <Route path="/clientes" element={<Clientes />} />
-          <Route path="/contenidos" element={<Contenidos />} />
-          <Route path="/configuracion" element={<Configuracion />} />
+        {/* Rutas anidadas: RutaProtegida decide si se puede pasar, MainLayout dibuja el menú y la
+            barra, y la página hija aparece en el <Outlet /> de cada uno. */}
+        <Route element={<RutaProtegida />}>
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/conversaciones" element={<Conversaciones />} />
+            <Route path="/clientes" element={<Clientes />} />
+            <Route path="/contenidos" element={<Contenidos />} />
+            <Route path="/perfil" element={<Perfil />} />
 
-          <Route element={<RutaProtegida soloAdmin />}>
-            <Route path="/usuarios" element={<Usuarios />} />
-            <Route path="/categorias" element={<Categorias />} />
-            <Route path="/moderacion" element={<Moderacion />} />
+            <Route element={<RutaProtegida soloAdmin />}>
+              <Route path="/usuarios" element={<Usuarios />} />
+              <Route path="/categorias" element={<Categorias />} />
+              <Route path="/moderacion" element={<Moderacion />} />
+              <Route path="/configuracion" element={<Configuracion />} />
+            </Route>
           </Route>
         </Route>
-      </Route>
 
-      {/* Cualquier otra URL: al dashboard (y de ahí al login si no hay sesión). */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+        {/* Cualquier otra URL: al dashboard (y de ahí al login si no hay sesión). */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </>
   );
 }

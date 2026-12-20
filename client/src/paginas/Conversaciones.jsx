@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, mensajeDeError } from '../api/cliente';
 import { horaDeChat, horaDeMensaje, inicial } from '../utils/formato';
+import Selector from '../componentes/controles/Selector';
 
 const ESTADOS = { nuevo: 'Nuevo', 'en-curso': 'En curso', cerrado: 'Cerrado' };
 const LARGO_MAXIMO = 2000; // el mismo límite que valida el backend
@@ -435,15 +436,11 @@ function SelectorCliente({ conversaciones, alElegir, alCancelar }) {
       )}
       {clientes?.length > 0 && (
         <form onSubmit={enviar}>
-          <select className="form-select mb-3" value={clienteId} onChange={(e) => setClienteId(e.target.value)}
-            aria-label="Cliente" autoFocus>
-            <option value="" disabled>Elegí un cliente…</option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre} — {c.empresa}{conConversacion.has(c.id) ? ' (ya tiene conversación)' : ''}
-              </option>
-            ))}
-          </select>
+          <Selector className="mb-3" value={clienteId} onChange={(e) => setClienteId(e.target.value)} aria-label="Cliente"
+            autoFocus placeholder="Elegí un cliente…" opciones={clientes.map((c) => ({
+              valor: c.id,
+              texto: `${c.nombre} — ${c.empresa}${conConversacion.has(c.id) ? ' (ya tiene conversación)' : ''}`,
+            }))} />
           <div className="d-flex gap-2">
             <button type="submit" className="btn btn-dark" disabled={!clienteId || enviando}>
               {clienteId && conConversacion.has(Number(clienteId)) ? 'Abrir' : 'Iniciar'}

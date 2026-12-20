@@ -3,6 +3,7 @@
 // entre componentes. Por convención su nombre empieza con "use".
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { conTransicion } from '../utils/transicion';
 
 export function useTemaActivo() {
   const configuracion = useSelector((s) => s.sitio.configuracion);
@@ -84,9 +85,7 @@ function aplicarTema(ruta) {
       nuevo.id = 'tema-activo';
       avisarCambio();
     };
-    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !sinMovimiento) document.startViewTransition(cambiar);
-    else cambiar();
+    conTransicion(cambiar, 'tema');
   }, { once: true });
   // Si la hoja no se pudo bajar, se queda el tema que estaba.
   nuevo.addEventListener('error', () => { nuevo.remove(); if (pedidoActual === nuevo) pedidoActual = null; }, { once: true });

@@ -151,14 +151,15 @@ Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes
 |---|---|---|
 | Login / Registro | Todos | Crear cuenta e iniciar sesión. |
 | Dashboard | Todos | Métricas propias, actividad reciente con enlaces y últimos archivos. |
-| Clientes | Todos | ABM de la cartera propia, con buscador y estados. |
+| Clientes | Todos | ABM de la cartera propia, con buscador y estados. Cada dato tiene un signo **?** que explica qué es. El valor de negocios es opcional, pero si se carga es de al menos $ 1.000. No se puede repetir el email de un cliente dentro de la misma cartera. |
 | Conversaciones | Todos | Chat por cliente: Enter envía y Shift+Enter baja de línea. Estados nuevo, en curso y cerrado (cerrado no acepta mensajes). |
 | Mis Contenidos | Todos | Subir texto, imagen o archivo, con categoría. Compartir buscando usuarios y dejar de compartir con cada uno. Pestaña "Compartido conmigo" y descarga. |
 | Campana y buscador | Todos | La campana cuenta lo compartido sin leer. El buscador encuentra clientes, contenidos y, si sos admin, usuarios. |
 | Usuarios | Admin | ABM con filtros por rol y estado. Desactivar corta la sesión enseguida. |
 | Categorías | Admin | ABM. No permite nombres repetidos. |
 | Moderación | Admin | Todas las publicaciones, con filtros. Ocultar y mostrar (reversible) o eliminar. |
-| Configuración | Todos / Admin | Mi cuenta (nombre, email y contraseña) y tema personal. El admin cambia también el nombre y el tema del sitio. |
+| Mi perfil | Todos | Se entra tocando el usuario al pie del menú. Datos personales, cambio de contraseña, tema propio y cerrar sesión. |
+| Configuración | Admin | Nombre del sitio y tema por defecto (el del login y el de quien no eligió uno propio). |
 
 ---
 
@@ -166,8 +167,8 @@ Al borrar un usuario se borran en cascada sus clientes, conversaciones, mensajes
 
 - **Contraseñas** guardadas con **bcrypt** (hash con sal). Nunca se devuelven ni se guardan en texto plano.
 - **JWT** firmado con un secreto aleatorio que genera el instalador. Si alguien modifica el token, la firma no coincide y el backend responde 401.
-- **Límite de intentos** (*express-rate-limit*): después de 10 intentos fallidos de login en 15 minutos desde la misma IP, el backend responde 429 sin revisar la contraseña. Frena a quien prueba claves al azar (fuerza bruta). Lo mismo para la contraseña actual en "Mi cuenta".
-- **Cambiar el email o la contraseña** desde "Mi cuenta" pide la contraseña actual: una sesión olvidada abierta no alcanza para quedarse con la cuenta.
+- **Límite de intentos** (*express-rate-limit*): después de 10 intentos fallidos de login en 15 minutos desde la misma IP, el backend responde 429 sin revisar la contraseña. Frena a quien prueba claves al azar (fuerza bruta). Lo mismo para la contraseña actual en "Mi perfil".
+- **Cambiar el email o la contraseña** desde "Mi perfil" pide la contraseña actual: una sesión olvidada abierta no alcanza para quedarse con la cuenta.
 - En **cada pedido** el backend relee el usuario: si fue desactivado o borrado, la sesión se corta aunque el token siga vigente.
 - **Permisos en el backend**, no solo en la pantalla:
   - `requerirAutenticacion` responde 401 sin token;
@@ -238,7 +239,7 @@ Códigos de respuesta usados:
 | 401 | Sin sesión o token inválido |
 | 403 | Sin permiso, o cuenta inactiva al iniciar sesión |
 | 404 | No existe o no es tuyo |
-| 409 | Conflicto: email o nombre repetido, conversación cerrada |
+| 409 | Conflicto: email o nombre repetido (usuarios, categorías, clientes de una misma cartera), conversación cerrada |
 | 429 | Demasiados intentos fallidos: esperar 15 minutos |
 
 ---
@@ -282,8 +283,20 @@ El diseño no suma librerías: usa funciones que ya trae el navegador.
 | `<canvas>` | Dibujar las ondas del fondo (`componentes/OndasFondo.jsx`), 30 cuadros por segundo. Se pausan con la pestaña oculta y quedan quietas si el sistema pide "reducir movimiento". |
 | `backdrop-filter` (CSS) | El efecto vidrio: desenfoca lo que está detrás de cada panel. |
 | `color-mix()` (CSS) | Hacer semitransparente el color de superficie de cada tema sin escribir colores aparte. |
-| View Transitions API | El fundido al cambiar de tema (`hooks/useTemaActivo.js`). Si el navegador no la tiene, el cambio es directo, igual sin parpadeo. |
+| View Transitions API | El fundido al cambiar de tema (`hooks/useTemaActivo.js`) y al cambiar de pantalla, entrar y salir (`utils/transicion.js`). Si el navegador no la tiene, el cambio es directo. |
 | SVG | El logo (`componentes/LogoKora.jsx` y `public/favicon.svg`): nítido en cualquier tamaño. |
+
+**Controles propios.** Los controles del navegador se dibujan con el estilo del sistema operativo y no siguen al tema, así que se reemplazaron por componentes propios en `componentes/controles/`, sin librerías:
+
+| Componente | Reemplaza a | Detalle |
+|---|---|---|
+| `Selector` | `<select>` | Mismo contrato que el nativo (`name`, `value`, `onChange`). Se maneja con flechas, Enter y Escape (patrón *combobox* de WAI-ARIA). |
+| `SelectorFecha` | `<input type="date">` | Calendario con lunes primero, máximo "hoy" y botones Borrar / Hoy. Teclado completo (flechas, RePág/AvPág). |
+| `CampoNumero` | flechitas de `<input type="number">` | Prefijo `$` y botones propios de sumar y restar; no acepta signo menos. |
+| `Ayuda` | — | Signo **?** con cartel explicativo (mouse, toque o Tab). |
+| `CartelesTitulo` | cartel nativo del atributo `title` | Un solo componente atiende todos los `title` del sitio con un cartel con el estilo del tema. |
+
+El input de archivo queda invisible y su etiqueta hace de botón ("Elegir archivo" con el nombre y el tamaño del elegido).
 
 ---
 
@@ -407,7 +420,7 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 4. **Mis Contenidos:** elegir tipo (texto, imagen o archivo), título y categoría, y "Subir contenido". Para compartir, tocar el ícono de compartir, buscar a la persona por nombre o email, marcarla y "Compartir". Con la ✕ junto a cada nombre en "Ya lo tienen" se le saca el acceso.
 5. **Lo que te comparten:** la campana de arriba muestra cuántos hay sin leer; al tocarla se abre "Compartido conmigo", donde se puede descargar cada uno.
 6. **Buscador de arriba:** encuentra clientes y contenidos (el admin también usuarios) y lleva a cada uno.
-7. **Configuración:** en "Mi cuenta", cambiar nombre, email o contraseña (para el email y la contraseña pide la actual). Abajo, elegir el tema propio o "usar el del sitio".
+7. **Mi perfil:** tocar el nombre al pie del menú. Ahí se cambian nombre y email (el email pide la contraseña actual), la contraseña, el tema propio (o "usar el del sitio") y se cierra la sesión. Si alguien olvidó su contraseña, el admin le pone una nueva desde Usuarios.
 8. **Solo admin:**
    - **Usuarios:** crear, editar rol y estado, cambiar contraseña o eliminar.
    - **Categorías:** ABM.
@@ -424,8 +437,9 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 | **Dashboard** <br><img src="docs/capturas/01-dashboard.jpg" width="400"> | **Clientes** <br><img src="docs/capturas/02-clientes.jpg" width="400"> |
 | **Conversaciones** <br><img src="docs/capturas/03-conversaciones.jpg" width="400"> | **Mis Contenidos** <br><img src="docs/capturas/04-contenidos.jpg" width="400"> |
 | **Compartir (con la ✕ para dejar de compartir)** <br><img src="docs/capturas/05-compartir.jpg" width="400"> | **Usuarios (admin)** <br><img src="docs/capturas/06-usuarios.jpg" width="400"> |
-| **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> | **Configuración: mi cuenta, mi tema y el sitio** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> |
-| **Dashboard con el tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> | |
+| **Moderación (admin)** <br><img src="docs/capturas/07-moderacion.jpg" width="400"> | **Configuración** <br><img src="docs/capturas/08-configuracion.jpg" width="400"> |
+| **Dashboard con el tema oscuro** <br><img src="docs/capturas/09-oscuro.jpg" width="400"> | **Mi perfil** <br><img src="docs/capturas/12-perfil.jpg" width="400"> |
+| **Nuevo cliente: selector, importe, signos ? y calendario propios** <br><img src="docs/capturas/13-formulario-cliente.jpg" width="400"> | |
 
 <p align="center"><b>En el celular: login, Dashboard y menú desplegable</b><br><img src="docs/capturas/10-celular.jpg" width="620"></p>
 
@@ -460,15 +474,16 @@ Kora/
         ├── layout/              estructura con menú y barra superior
         ├── paginas/             una por pantalla
         ├── componentes/         piezas reutilizables (formularios, paneles, menú, logo, ondas)
-        ├── hooks/               useDatos, useTemaActivo, usePantallaAngosta
-        └── utils/               formato de fechas, moneda y tamaños (Intl)
+        │   └── controles/       Selector, SelectorFecha, CampoNumero, Ayuda, CartelesTitulo
+        ├── hooks/               useDatos, useTemaActivo, usePantallaAngosta, useNavegarSuave
+        └── utils/               formato (Intl) y transición entre pantallas
 ```
 
 ---
 
 ## 12. Pruebas
 
-El backend tiene **53 pruebas automáticas**. Levantan la API real y le hacen pedidos HTTP: login, perfil, permisos, aislamiento entre usuarios, validaciones, archivos, compartir y dejar de compartir, moderación, temas, encabezados de seguridad y límite de intentos.
+El backend tiene **54 pruebas automáticas**. Levantan la API real y le hacen pedidos HTTP: login, perfil, permisos, aislamiento entre usuarios, validaciones, clientes duplicados, archivos, compartir y dejar de compartir, moderación, temas, encabezados de seguridad y límite de intentos.
 
 ```powershell
 cd server
@@ -478,3 +493,13 @@ npm test
 Usan la base configurada en `server/.env`. Crean sus propios usuarios y los borran al terminar.
 
 Además se probó el recorrido completo en el navegador sobre una instalación hecha desde un clon limpio del repositorio, como usuario común y como administrador.
+
+## 13. Mejoras a futuro
+
+Quedaron afuera a propósito, porque agregan dependencias externas o riesgo el día de la presentación:
+
+- **Recuperar la contraseña por email:** hoy la restablece el administrador desde Usuarios. Hacerlo por correo necesita un servidor SMTP, un token de un solo uso con vencimiento y una pantalla para elegir la nueva contraseña.
+- **Aviso de posibles duplicados:** además del email, avisar (sin bloquear) cuando ya existe un cliente con el mismo nombre y empresa.
+- **Ventanas de confirmación propias:** las confirmaciones de borrado todavía usan la del navegador (`window.confirm`).
+- **Paginación** en las listas de clientes, contenidos y usuarios, para carteras muy grandes.
+- **Exportar** la cartera de clientes a CSV o Excel.

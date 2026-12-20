@@ -48,7 +48,7 @@ test('alta mínima: estado "nuevo" y opcionales en null; el dueño sale del toke
 test('alta completa: normaliza estado, redondea el valor y recorta espacios', async () => {
   const { estado, cuerpo } = await api.pedir('POST', '/clientes', {
     token: tokenA,
-    cuerpo: { ...clienteBase, nombre: 'Beto', estado: 'Activo', valorNegocios: '125000.505', ultimoContacto: '2026-02-28', ubicacion: '  CABA ' },
+    cuerpo: { ...clienteBase, nombre: 'Beto', email: 'beto@empresa.com', estado: 'Activo', valorNegocios: '125000.505', ultimoContacto: '2026-02-28', ubicacion: '  CABA ' },
   });
   assert.equal(estado, 201);
   assert.equal(cuerpo.estado, 'activo');
@@ -68,6 +68,7 @@ test('alta: rechaza cada dato inválido con 400', async () => {
     'estado inexistente': { ...clienteBase, estado: 'vip' },
     'valor no numérico': { ...clienteBase, valorNegocios: 'mucho' },
     'valor negativo': { ...clienteBase, valorNegocios: -1 },
+    'valor menor al mínimo': { ...clienteBase, valorNegocios: 999 },
     'valor gigante': { ...clienteBase, valorNegocios: 1e12 },
     'valor tipo objeto': { ...clienteBase, valorNegocios: { a: 1 } },
     '31 de febrero': { ...clienteBase, ultimoContacto: '2026-02-31' },
@@ -102,14 +103,34 @@ test('un usuario no puede ver, editar ni borrar clientes de otro', async () => {
 });
 
 test('editar, incluso sin cambios, y rechazar datos malos', async () => {
-  const cambios = { ...clienteBase, estado: 'pendiente', valorNegocios: 50 };
+  const cambios = { ...clienteBase, estado: 'pendiente', valorNegocios: 1000 };
   const editado = await api.pedir('PUT', `/clientes/${idAna}`, { token: tokenA, cuerpo: cambios });
   assert.equal(editado.estado, 200);
   assert.equal(editado.cuerpo.estado, 'pendiente');
-  assert.equal(editado.cuerpo.valorNegocios, 50);
+  assert.equal(editado.cuerpo.valorNegocios, 1000);
 
   assert.equal((await api.pedir('PUT', `/clientes/${idAna}`, { token: tokenA, cuerpo: cambios })).estado, 200);
   assert.equal((await api.pedir('PUT', `/clientes/${idAna}`, { token: tokenA, cuerpo: { ...clienteBase, email: 'x' } })).estado, 400);
+});
+
+// El email no se repite dentro de una cartera (sin importar mayúsculas), pero sí entre usuarios
+// distintos. Editar un cliente sin cambiarle el email no cuenta como duplicado.
+test('no se repite el email de un cliente en la misma cartera', async () => {
+  const repetido = await api.pedir('POST', '/clientes', {
+    token: tokenA,
+    cuerpo: { ...clienteBase, nombre: 'Otra Ana', email: 'ANA@empresa.com' },
+  });
+  assert.equal(repetido.estado, 409);
+  assert.match(repetido.cuerpo.mensaje, /Ana Pérez/);
+
+  const lista = (await api.pedir('GET', '/clientes', { token: tokenA })).cuerpo;
+  const beto = lista.find((c) => c.nombre === 'Beto');
+  const robado = await api.pedir('PUT', `/clientes/${beto.id}`, { token: tokenA, cuerpo: { ...clienteBase, nombre: 'Beto' } });
+  assert.equal(robado.estado, 409, 'al editar tampoco se puede usar el email de otro cliente propio');
+
+  const deOtro = await api.pedir('POST', '/clientes', { token: tokenB, cuerpo: clienteBase });
+  assert.equal(deOtro.estado, 201, 'otro usuario sí puede tener un cliente con ese email');
+  await api.pedir('DELETE', `/clientes/${deOtro.cuerpo.id}`, { token: tokenB });
 });
 
 test('eliminar', async () => {

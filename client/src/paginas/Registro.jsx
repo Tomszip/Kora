@@ -2,7 +2,10 @@
 // del backend, que se aplican igual aunque alguien se saltee este formulario.
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import EnlaceSuave from '../componentes/EnlaceSuave';
+import { conTransicion } from '../utils/transicion';
 import PanelAcceso from '../componentes/PanelAcceso';
 import { limpiarError, registrarse } from '../store/sesionSlice';
 
@@ -46,8 +49,10 @@ export default function Registro() {
     try {
       // unwrap() convierte el resultado del thunk en una promesa normal: si el backend rechaza
       // el registro, salta al catch. Si sale bien, el token ya quedó guardado en el store.
-      await dispatch(registrarse({ nombre: datos.nombre.trim(), email: datos.email.trim(), contrasena: datos.contrasena })).unwrap();
-      navegar('/dashboard', { replace: true });
+      await conTransicion(async () => {
+        await dispatch(registrarse({ nombre: datos.nombre.trim(), email: datos.email.trim(), contrasena: datos.contrasena })).unwrap();
+        flushSync(() => navegar('/dashboard', { replace: true }));
+      });
     } catch {
       // El mensaje del backend (por ejemplo "Ese email ya está registrado.") queda en sesion.error.
     }
@@ -98,7 +103,7 @@ export default function Registro() {
       </form>
 
       <p className="mb-0 text-center text-secondary" style={{ fontSize: 13 }}>
-        ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>
+        ¿Ya tenés cuenta? <EnlaceSuave to="/login">Iniciá sesión</EnlaceSuave>
       </p>
     </PanelAcceso>
   );

@@ -1,10 +1,11 @@
-// Barra superior: búsqueda global, campana de compartidos sin leer y usuario.
+// Barra superior: búsqueda global y campana de compartidos sin leer. El usuario aparece una sola
+// vez, abajo en el menú lateral, y desde ahí se entra a Mi perfil.
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { useNavegarSuave } from '../hooks/useNavegarSuave';
 import { api } from '../api/cliente';
 import { actualizarNoLeidos } from '../store/campanaSlice';
-import { iniciales } from '../utils/formato';
 
 // La API dice qué es cada resultado (tipo); a qué pantalla lleva y con qué ícono se muestra lo
 // decide el frontend. En PW1 eso venía armado desde el PHP.
@@ -17,9 +18,8 @@ const TIPOS = {
 
 export default function Navbar({ alAbrirMenu = null }) {
   const dispatch = useDispatch();
-  const navegar = useNavigate();
+  const navegar = useNavegarSuave(); // cambia de pantalla con fundido
   const { pathname } = useLocation();
-  const usuario = useSelector((s) => s.sesion.usuario);
   const noLeidos = useSelector((s) => s.campana.noLeidos);
 
   // Estado local: solo lo usa este componente, así que no va a Redux.
@@ -168,10 +168,6 @@ export default function Navbar({ alAbrirMenu = null }) {
           <i className="bi bi-bell" />
           {noLeidos > 0 && <span className="k-badge-contador">{noLeidos}</span>}
         </button>
-        <div className="k-avatar" style={{ width: 28, height: 28, fontSize: 11 }}>{iniciales(usuario?.nombre)}</div>
-        <span className="d-none d-md-inline text-truncate" style={{ fontSize: 13, fontWeight: 500, maxWidth: 200 }} title={usuario?.nombre}>
-          {usuario?.nombre}
-        </span>
       </div>
     </header>
   );

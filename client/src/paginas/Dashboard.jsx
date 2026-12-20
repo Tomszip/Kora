@@ -3,7 +3,7 @@
 // un useEffect que pide los datos al montar la página. Es lo que en Angular era ngOnInit + un
 // servicio que devolvía un Observable.
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import EnlaceSuave from '../componentes/EnlaceSuave';
 import { api, mensajeDeError } from '../api/cliente';
 import {
   formatearFechaCorta, formatearNumero, formatearTamanio, inicial, tiempoRelativo,
@@ -55,12 +55,12 @@ export default function Dashboard() {
           <p className="text-secondary mb-0">Tu cartera y tu actividad, de un vistazo.</p>
         </div>
         <div className="d-flex gap-2">
-          <Link to="/contenidos" className="btn btn-outline-secondary btn-sm">
+          <EnlaceSuave to="/contenidos" className="btn btn-outline-secondary btn-sm">
             <i className="bi bi-upload me-1" />Subir archivo
-          </Link>
-          <Link to="/clientes?nuevo=1" className="btn btn-dark btn-sm">
+          </EnlaceSuave>
+          <EnlaceSuave to="/clientes?nuevo=1" className="btn btn-dark btn-sm">
             <i className="bi bi-person-plus me-1" />Nuevo cliente
-          </Link>
+          </EnlaceSuave>
         </div>
       </div>
 
@@ -138,7 +138,7 @@ function Contenido({ datos }) {
           <section className="card h-100">
             <div className="card-header bg-white d-flex justify-content-between align-items-center gap-2 py-3 px-4">
               <h2 className="h6 mb-0">Actividad reciente</h2>
-              <Link to="/conversaciones" className="small text-nowrap">Ver conversaciones</Link>
+              <EnlaceSuave to="/conversaciones" className="small text-nowrap">Ver conversaciones</EnlaceSuave>
             </div>
 
             {actividad.length > 0 ? (
@@ -154,9 +154,9 @@ function Contenido({ datos }) {
                       </div>
                       <div className="flex-grow-1" style={{ minWidth: 0 }}>
                         <p className="mb-0 small text-dark text-break">
-                          <Link to={ruta} className="text-reset text-decoration-none">
+                          <EnlaceSuave to={ruta} className="text-reset text-decoration-none">
                             <span className="fw-medium">{quien}</span> {accion}
-                          </Link>
+                          </EnlaceSuave>
                         </p>
                         <p className="mb-0 text-secondary" style={{ fontSize: 12 }}>{tiempoRelativo(evento.fecha)}</p>
                       </div>
@@ -169,7 +169,7 @@ function Contenido({ datos }) {
                 <i className="bi bi-clock-history k-empty-icon" aria-hidden="true" />
                 <p className="k-empty-title">Todavía no hay actividad</p>
                 <p className="k-empty-text">Acá vas a ver los clientes que cargues, las conversaciones que abras y lo que te compartan.</p>
-                <Link to="/clientes?nuevo=1" className="btn btn-dark btn-sm">Cargar el primer cliente</Link>
+                <EnlaceSuave to="/clientes?nuevo=1" className="btn btn-dark btn-sm">Cargar el primer cliente</EnlaceSuave>
               </div>
             )}
           </section>
@@ -179,7 +179,7 @@ function Contenido({ datos }) {
           <section className="card h-100">
             <div className="card-header bg-white d-flex justify-content-between align-items-center gap-2 py-3 px-4">
               <h2 className="h6 mb-0">Últimos archivos subidos</h2>
-              <Link to="/contenidos" className="small text-nowrap">Ver todos</Link>
+              <EnlaceSuave to="/contenidos" className="small text-nowrap">Ver todos</EnlaceSuave>
             </div>
 
             {archivos.length > 0 ? (
@@ -202,7 +202,7 @@ function Contenido({ datos }) {
                 <i className="bi bi-file-earmark-arrow-up k-empty-icon" aria-hidden="true" />
                 <p className="k-empty-title">Sin archivos todavía</p>
                 <p className="k-empty-text">Las imágenes y documentos que subas a Mis Contenidos van a aparecer acá.</p>
-                <Link to="/contenidos" className="btn btn-outline-secondary btn-sm">Subir un archivo</Link>
+                <EnlaceSuave to="/contenidos" className="btn btn-outline-secondary btn-sm">Subir un archivo</EnlaceSuave>
               </div>
             )}
           </section>

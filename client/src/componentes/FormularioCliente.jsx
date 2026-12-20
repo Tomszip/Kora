@@ -6,6 +6,15 @@
 //   alCancelar  → función del padre para cerrarlo
 // Es el equivalente a @Input() y @Output() de Angular.
 import { useState } from 'react';
+import Selector from './controles/Selector';
+import CampoNumero from './controles/CampoNumero';
+import SelectorFecha from './controles/SelectorFecha';
+import Ayuda from './controles/Ayuda';
+import { formatearMoneda } from '../utils/formato';
+
+// El menor valor de negocios aceptado. Vacío está permitido ("sin valor"); si se carga, tiene que
+// ser al menos esto. El backend aplica la misma regla (middlewares/validarCliente.js).
+export const VALOR_MINIMO = 1000;
 
 export const ESTADOS = [
   { valor: 'nuevo', texto: 'Nuevo' },
@@ -14,7 +23,7 @@ export const ESTADOS = [
   { valor: 'inactivo', texto: 'Inactivo' },
 ];
 
-// Fecha de hoy en Argentina, en el formato de <input type="date"> (AAAA-MM-DD). 'en-CA' es un
+// Fecha de hoy en Argentina, en formato AAAA-MM-DD (el que usan el selector de fecha y el backend). 'en-CA' es un
 // truco conocido: ese idioma formatea las fechas justamente así.
 function hoy() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
@@ -54,6 +63,10 @@ export default function FormularioCliente({ cliente, guardando, alGuardar, alCan
     setError('');
     if (!datos.nombre.trim() || !datos.email.trim() || !datos.telefono.trim() || !datos.empresa.trim()) {
       setError('Nombre, email, teléfono y empresa son obligatorios.');
+      return;
+    }
+    if (datos.valorNegocios !== '' && Number(datos.valorNegocios) < VALOR_MINIMO) {
+      setError(`El valor de negocios tiene que ser de al menos ${formatearMoneda(VALOR_MINIMO)}, o quedar vacío.`);
       return;
     }
     alGuardar({
@@ -97,18 +110,18 @@ export default function FormularioCliente({ cliente, guardando, alGuardar, alCan
               onChange={cambiar} placeholder="Ciudad, país" maxLength={100} autoComplete="off" />
           </Campo>
 
-          <Campo id="cli-estado" etiqueta="Estado" className="col-12 col-md-4">
-            <select id="cli-estado" name="estado" className="form-select" value={datos.estado} onChange={cambiar}>
-              {ESTADOS.map((e) => <option key={e.valor} value={e.valor}>{e.texto}</option>)}
-            </select>
+          <Campo id="cli-estado" etiqueta="Estado" className="col-12 col-md-4"
+            ayuda="En qué etapa está la relación. Nuevo: recién cargado. Activo: compra o está en charla. Pendiente: espera una respuesta tuya o suya. Inactivo: sin movimiento. Sirve para ordenar la cartera de un vistazo.">
+            <Selector id="cli-estado" name="estado" value={datos.estado} onChange={cambiar} opciones={ESTADOS} />
           </Campo>
-          <Campo id="cli-valor" etiqueta="Valor de negocios" opcional className="col-12 col-md-4">
-            <input id="cli-valor" name="valorNegocios" type="number" min="0" step="1000" inputMode="numeric"
-              className="form-control" value={datos.valorNegocios} onChange={cambiar} placeholder="125000" />
+          <Campo id="cli-valor" etiqueta="Valor de negocios" opcional className="col-12 col-md-4"
+            ayuda={`Cuánto dinero representa este cliente (ventas hechas o posibles), en pesos. Si lo cargás, el mínimo es ${formatearMoneda(VALOR_MINIMO)}: un importe menor no dice nada del cliente y casi siempre es un error de tipeo. Las flechas suman o restan ${formatearMoneda(VALOR_MINIMO)}.`}>
+            <CampoNumero id="cli-valor" name="valorNegocios" value={datos.valorNegocios} onChange={cambiar}
+              minimo={VALOR_MINIMO} paso={VALOR_MINIMO} placeholder="125000" />
           </Campo>
-          <Campo id="cli-contacto" etiqueta="Último contacto" opcional className="col-12 col-md-4">
-            <input id="cli-contacto" name="ultimoContacto" type="date" className="form-control" max={hoy()}
-              value={datos.ultimoContacto} onChange={cambiar} />
+          <Campo id="cli-contacto" etiqueta="Último contacto" opcional className="col-12 col-md-4"
+            ayuda="La última vez que hablaste con este cliente (llamada, mensaje o visita). No puede ser una fecha futura. Te ayuda a ver a quién hace mucho que no contactás.">
+            <SelectorFecha id="cli-contacto" name="ultimoContacto" maximo={hoy()} value={datos.ultimoContacto} onChange={cambiar} />
           </Campo>
         </div>
 
@@ -126,12 +139,18 @@ export default function FormularioCliente({ cliente, guardando, alGuardar, alCan
 
 // "children" es la prop especial con lo que va entre la etiqueta de apertura y la de cierre:
 // <Campo ...><input /></Campo>. Sirve para envolver contenido (en Angular, <ng-content>).
-function Campo({ id, etiqueta, opcional, className, children }) {
+// "ayuda" agrega el signo ? con su cartel al lado de la etiqueta.
+function Campo({ id, etiqueta, opcional, ayuda, className, children }) {
   return (
-    <div className={className}>
-      <label className="form-label" htmlFor={id}>
-        {etiqueta} {opcional && <span className="text-secondary fw-normal">(opcional)</span>}
-      </label>
+    // Columna flexible con la etiqueta empujada hacia abajo (mt-auto): si en una fila una etiqueta
+    // ocupa dos renglones y otra uno, los campos igual quedan alineados.
+    <div className={`${className} d-flex flex-column`}>
+      <div className="mt-auto mb-2">
+        <label className="form-label d-inline mb-0" htmlFor={id}>
+          {etiqueta} {opcional && <span className="text-secondary fw-normal">(opcional)</span>}
+        </label>
+        {ayuda && <> <Ayuda texto={ayuda} etiqueta={`Qué es ${etiqueta.toLowerCase()}`} /></>}
+      </div>
       {children}
     </div>
   );

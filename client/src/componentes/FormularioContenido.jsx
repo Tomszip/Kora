@@ -3,6 +3,8 @@
 //   categorias → para el desplegable
 //   alSubir    → función async del padre; devuelve true si salió bien (y el formulario se limpia)
 import { useEffect, useRef, useState } from 'react';
+import Selector from './controles/Selector';
+import { formatearTamanio } from '../utils/formato';
 
 // Las mismas reglas que valida el backend (utils/archivos.js). Acá son solo para avisar antes de
 // mandar 10 MB que después se van a rechazar.
@@ -110,18 +112,15 @@ export default function FormularioContenido({ categorias, alSubir }) {
           </div>
           <div className="col-6 col-md-3">
             <label className="form-label" htmlFor="cont-tipo">Tipo</label>
-            <select id="cont-tipo" name="tipo" className="form-select" value={datos.tipo} onChange={cambiar}>
-              <option value="texto">Texto</option>
-              <option value="imagen">Imagen</option>
-              <option value="archivo">Archivo</option>
-            </select>
+            <Selector id="cont-tipo" name="tipo" value={datos.tipo} onChange={cambiar} opciones={[
+              { valor: 'texto', texto: 'Texto' }, { valor: 'imagen', texto: 'Imagen' }, { valor: 'archivo', texto: 'Archivo' },
+            ]} />
           </div>
           <div className="col-6 col-md-3">
             <label className="form-label" htmlFor="cont-categoria">Categoría</label>
-            <select id="cont-categoria" name="categoriaId" className="form-select" value={datos.categoriaId} onChange={cambiar}>
-              <option value="">Sin categoría</option>
-              {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </select>
+            <Selector id="cont-categoria" name="categoriaId" value={datos.categoriaId} onChange={cambiar} opciones={[
+              { valor: '', texto: 'Sin categoría' }, ...categorias.map((c) => ({ valor: c.id, texto: c.nombre })),
+            ]} />
           </div>
 
           {/* Renderizado condicional: cada tipo muestra solo el campo que le corresponde. */}
@@ -137,8 +136,17 @@ export default function FormularioContenido({ categorias, alSubir }) {
                 {datos.tipo === 'imagen' ? 'Imagen' : 'Archivo'}{' '}
                 <span className="text-secondary fw-normal">({EXTENSIONES[datos.tipo].join(', ')} · hasta 10 MB)</span>
               </label>
-              <input id="cont-archivo" ref={inputArchivo} type="file" className="form-control" onChange={elegirArchivo}
+              {/* El input de archivo del navegador ("Elegir archivo · Ningún archivo seleccionado") no
+                  se puede estilizar: queda invisible pero usable, y su <label> hace de botón. Tocar
+                  el label abre el mismo diálogo del sistema, y con Tab se llega igual al input. */}
+              <input id="cont-archivo" ref={inputArchivo} type="file" className="k-archivo-input" onChange={elegirArchivo}
                 accept={EXTENSIONES[datos.tipo].map((e) => `.${e}`).join(',')} />
+              <label htmlFor="cont-archivo" className="k-archivo">
+                <span className="btn btn-outline-secondary btn-sm"><i className="bi bi-paperclip me-1" aria-hidden="true" />Elegir archivo</span>
+                <span className={`text-truncate ${archivo ? '' : 'text-secondary'}`}>
+                  {archivo ? `${archivo.name} · ${formatearTamanio(archivo.size)}` : 'Ningún archivo elegido'}
+                </span>
+              </label>
               {vistaPrevia && (
                 <img src={vistaPrevia} alt="Vista previa" className="mt-2 rounded border"
                   style={{ maxHeight: 140, maxWidth: '100%', objectFit: 'contain' }} />

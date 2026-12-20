@@ -1,7 +1,10 @@
 // Pantalla de inicio de sesión.
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import EnlaceSuave from '../componentes/EnlaceSuave';
+import { conTransicion } from '../utils/transicion';
 import PanelAcceso from '../componentes/PanelAcceso';
 import { iniciarSesion, limpiarError } from '../store/sesionSlice';
 
@@ -32,10 +35,14 @@ export default function Login() {
     }
     // dispatch de un thunk devuelve una promesa; unwrap() la resuelve con la respuesta o la rechaza
     // con el error, para poder decidir qué hacer acá.
+    // Todo va dentro de un fundido (utils/transicion.js): el login se desvanece sobre el Dashboard.
+    // Si el backend rechaza, la promesa falla, no hay fundido y se muestra el error.
     try {
-      await dispatch(iniciarSesion({ email: datos.email.trim(), contrasena: datos.contrasena })).unwrap();
-      // Vuelve a la pantalla que quería ver antes de que lo mandaran al login, si había una.
-      navegar(ubicacion.state?.desde || '/dashboard', { replace: true });
+      await conTransicion(async () => {
+        await dispatch(iniciarSesion({ email: datos.email.trim(), contrasena: datos.contrasena })).unwrap();
+        // Vuelve a la pantalla que quería ver antes de que lo mandaran al login, si había una.
+        flushSync(() => navegar(ubicacion.state?.desde || '/dashboard', { replace: true }));
+      });
     } catch {
       // El mensaje ya quedó en el estado de Redux (sesion.error) y se muestra abajo.
     }
@@ -74,7 +81,7 @@ export default function Login() {
       </form>
 
       <p className="mb-0 text-center text-secondary" style={{ fontSize: 13 }}>
-        ¿No tenés cuenta? <Link to="/registro">Registrate</Link>
+        ¿No tenés cuenta? <EnlaceSuave to="/registro">Registrate</EnlaceSuave>
       </p>
     </PanelAcceso>
   );

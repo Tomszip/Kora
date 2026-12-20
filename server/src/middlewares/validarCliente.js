@@ -13,6 +13,9 @@ const LARGOS = { nombre: 100, email: 150, telefono: 30, empresa: 100, ubicacion:
 
 // DECIMAL(12,2) admite hasta 10 dígitos enteros.
 const VALOR_MAXIMO = 9999999999.99;
+// Un valor de negocios de $1 o $50 no describe a ningún cliente: casi siempre es un error de
+// tipeo. Vacío sigue permitido ("sin valor"). El frontend usa el mismo número (FormularioCliente).
+const VALOR_MINIMO = 1000;
 
 // Acepta 125000, "125000" o "125000.50". Vacío significa "sin valor". Cualquier otra cosa es un
 // error: convertirla en 0 en silencio guardaría un dato falso sin avisar.
@@ -25,6 +28,10 @@ function leerValorNegocios(valor, errores) {
   }
   if (numero < 0) {
     errores.push('El valor de negocios no puede ser negativo.');
+    return null;
+  }
+  if (numero < VALOR_MINIMO) {
+    errores.push(`El valor de negocios tiene que ser de al menos $${VALOR_MINIMO.toLocaleString('es-AR')}, o quedar vacío.`);
     return null;
   }
   if (numero > VALOR_MAXIMO) {

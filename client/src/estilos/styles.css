@@ -1187,6 +1187,12 @@ textarea.form-control {
   animation-duration: 450ms;
   animation-timing-function: ease;
 }
+/* Cambio de pantalla (menú, enlaces, login → Dashboard): el mismo fundido, más corto, porque se
+   navega muchas veces seguidas. utils/transicion.js pone data-transicion en <html>. */
+:root[data-transicion="pantalla"]::view-transition-old(root),
+:root[data-transicion="pantalla"]::view-transition-new(root) {
+  animation-duration: 260ms;
+}
 
 /* ── 9. Detalles de pantalla ─────────────────────────────────────────────── */
 
@@ -1240,3 +1246,296 @@ textarea.form-control {
 
   .k-skel::after { animation: none; }
 }
+
+
+/* ===================================================================
+   Controles propios (componentes/controles/)
+   Reemplazan a los del navegador (select, flechas del número, calendario,
+   input de archivo y carteles de title), que se dibujan con el estilo del
+   sistema operativo y no siguen al tema.
+   =================================================================== */
+
+/* Un enlace con forma de botón (<a class="btn">) no se subraya nunca, ni
+   al pasar el mouse: el subrayado es para los enlaces de texto. */
+.btn, .btn:hover, .btn:focus { text-decoration: none; }
+
+/* --- Selector (lista desplegable) --- */
+.k-selector, .k-fecha { position: relative; min-width: 0; }
+
+/* Cada tarjeta de vidrio (backdrop-filter) es su propia "capa": una lista
+   abierta adentro quedaría debajo de la tarjeta siguiente. Mientras hay
+   una abierta (:has), su tarjeta o barra de filtros pasa adelante. */
+.card:has(.k-selector.abierto, .k-fecha.abierto),
+.k-toolbar:has(.k-selector.abierto) { position: relative; z-index: 20; }
+.k-selector.chico { width: 170px; max-width: 100%; }
+
+.k-selector-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: var(--borderW) solid var(--lineInput);
+  border-radius: var(--rSm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-base);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.k-selector.chico .k-selector-boton { min-height: 31px; padding: 4px 10px; font-size: var(--fs-sm); }
+.k-selector-boton:focus-visible,
+.k-selector.abierto .k-selector-boton,
+.k-fecha.abierto .k-selector-boton {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.k-selector-boton:disabled { background: var(--surface2); color: var(--ink4); cursor: not-allowed; }
+.k-selector-vacio { color: var(--ink4); }
+.k-selector-flecha { color: var(--ink3); font-size: 12px; transition: transform var(--dur-base) var(--ease-out); }
+.k-selector.abierto .k-selector-flecha { transform: rotate(180deg); }
+
+.k-selector-lista {
+  position: absolute;
+  z-index: 1060;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: var(--borderW) solid var(--line);
+  border-radius: var(--rMd);
+  box-shadow: var(--shadowPop);
+  animation: k-desplegar var(--dur-fast) var(--ease-out);
+}
+.k-selector-opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: var(--fs-base);
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-selector.chico .k-selector-opcion { font-size: var(--fs-sm); }
+.k-selector-opcion.resaltada { background: var(--hover); }
+.k-selector-opcion.elegida { color: var(--accent); font-weight: 500; }
+
+@keyframes k-desplegar {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Campo de importe --- */
+.k-numero { position: relative; display: flex; align-items: center; }
+.k-numero-prefijo {
+  position: absolute;
+  left: 12px;
+  color: var(--ink3);
+  font-size: var(--fs-base);
+  pointer-events: none;
+}
+.k-numero .form-control { padding-left: 26px; padding-right: 36px; }
+/* Se ocultan las flechas del navegador: las reemplazan los botones de al lado. */
+.k-numero input::-webkit-outer-spin-button,
+.k-numero input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.k-numero input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.k-numero-botones {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  width: 24px;
+  border-left: var(--borderW) solid var(--lineSoft);
+}
+.k-numero-botones button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink3);
+  font-size: 10px;
+  cursor: pointer;
+}
+.k-numero-botones button:hover:not(:disabled) { background: var(--hover); color: var(--accent); }
+.k-numero-botones button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* --- Selector de fecha --- */
+.k-fecha-panel {
+  position: absolute;
+  z-index: 1060;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 284px;
+  padding: 12px;
+  background: var(--surface);
+  border: var(--borderW) solid var(--line);
+  border-radius: var(--rMd);
+  box-shadow: var(--shadowPop);
+  animation: k-desplegar var(--dur-fast) var(--ease-out);
+}
+.k-fecha-panel.izquierda { left: auto; right: 0; }
+.k-fecha-cabecera { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.k-fecha-mes { flex: 1; font-weight: 600; font-size: var(--fs-md); padding-left: 4px; }
+/* "diciembre de 2026" → "Diciembre de 2026" (capitalize pondría también "De"). */
+.k-fecha-mes::first-letter { text-transform: uppercase; }
+.k-fecha-fila { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.k-fecha-dia-semana {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink4);
+  padding: 4px 0;
+}
+.k-fecha-dia {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease;
+}
+.k-fecha-dia:hover:not(:disabled) { background: var(--hover); }
+.k-fecha-dia.otro-mes { color: var(--ink4); }
+.k-fecha-dia.hoy { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+.k-fecha-dia.elegido,
+.k-fecha-dia.elegido:hover { background: var(--accent); color: var(--onAccent); font-weight: 600; }
+.k-fecha-dia:disabled { color: var(--ink4); opacity: .35; cursor: not-allowed; }
+.k-fecha-dia:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.k-fecha-pie {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: var(--borderW) solid var(--lineSoft);
+}
+
+/* --- Signo de ayuda con cartel --- */
+.k-ayuda { position: relative; display: inline-flex; }
+.k-ayuda-boton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink4);
+  font-size: 13px;
+  line-height: 1;
+  cursor: help;
+  border-radius: 50%;
+}
+.k-ayuda-boton:hover, .k-ayuda-boton:focus-visible { color: var(--accent); }
+.k-cartel {
+  z-index: 1080;
+  padding: 8px 10px;
+  border-radius: var(--rSm);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.45;
+  box-shadow: var(--shadowPop);
+  pointer-events: none;
+}
+.k-cartel[hidden] { display: none; }
+/* El cartel del signo de ayuda: más ancho, texto alineado a la izquierda y
+   una flechita que apunta al signo (--flecha la calcula Ayuda.jsx cuando
+   el cartel se corrió para no salirse de la pantalla). */
+.k-cartel.k-cartel-ayuda { max-width: 260px; width: max-content; text-align: left; }
+.k-cartel-ayuda::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--flecha, 0px) - 5px);
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+
+/* Cartel de los title (componentes/controles/CartelesTitulo.jsx). Es fixed
+   porque se ubica con las coordenadas de pantalla del elemento. */
+.k-cartel {
+  position: fixed;
+  /* max-content: el ancho lo da el texto, no el espacio que queda hasta el
+     borde de la pantalla (si no, cerca del borde se partía palabra por palabra). */
+  width: max-content;
+  max-width: 240px;
+  transform: translate(-50%, -100%);
+  white-space: normal;
+  text-align: center;
+  animation: k-cartel-aparecer var(--dur-fast) var(--ease-out);
+}
+.k-cartel.abajo { transform: translate(-50%, 0); }
+@keyframes k-cartel-aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- Archivo --- */
+.k-archivo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.k-archivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  border: var(--borderW) dashed var(--lineInput);
+  border-radius: var(--rSm);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.k-archivo .btn { pointer-events: none; flex: none; }
+.k-archivo:hover { border-color: var(--accent); }
+.k-archivo-input:focus-visible + .k-archivo {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* --- Usuario del menú: botón a Mi perfil --- */
+.k-usuario-boton {
+  width: 100%;
+  border: 0;
+  border-radius: var(--rSm);
+  background: transparent;
+  color: var(--railInk);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+}
+.k-usuario-boton:active { transform: scale(0.97); }
+.k-usuario-flecha { color: var(--railInkMuted); font-size: 11px; }
+.k-usuario-boton.active { background: var(--railActive); color: var(--railActiveInk); }
+.k-usuario-boton.active .k-avatar {
+  background: color-mix(in srgb, var(--railActiveInk) 12%, transparent);
+  color: var(--railActiveInk);
+}
+.k-usuario-boton.active .k-usuario-rol,
+.k-usuario-boton.active .k-usuario-flecha { color: var(--railActiveInk); }
+.k-usuario-boton:focus-visible { outline: 2px solid var(--railInk); }
+@media (hover: hover) and (pointer: fine) {
+  .k-usuario-boton:not(.active):hover { background: var(--railHover); }
+}
+
+/* --- Mi perfil --- */
+.k-perfil-cabecera { flex-direction: row; align-items: center; gap: 18px; } /* .card es columna por defecto */
+.k-perfil-avatar { width: 64px; height: 64px; font-size: 22px; flex: none; }
