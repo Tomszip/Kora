@@ -9,12 +9,29 @@
 //      lector de pantalla lo siga anunciando;
 //   3. dibuja el cartel propio arriba del elemento (o abajo si no entra).
 // Al salir, le devuelve el title. Con el teclado pasa lo mismo al recibir el foco.
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const SEPARACION = 8;
+const MARGEN = 8; // distancia mínima al borde de la ventana
 
 export default function CartelesTitulo() {
   const [cartel, setCartel] = useState(null); // { texto, x, y, abajo }
+  const cartelRef = useRef(null);
+
+  // El ancho del cartel depende del texto, y recién se conoce después de dibujarlo. useLayoutEffect
+  // corre en ese momento, antes de que el navegador pinte: si el cartel se sale por un costado
+  // (por ejemplo, el de la campana, pegada al borde derecho), se corre hacia adentro sin que se
+  // llegue a ver cortado.
+  useLayoutEffect(() => {
+    const elemento = cartelRef.current;
+    if (!elemento) return;
+    elemento.style.marginLeft = '0px';
+    const caja = elemento.getBoundingClientRect();
+    let corrimiento = 0;
+    if (caja.right > window.innerWidth - MARGEN) corrimiento = window.innerWidth - MARGEN - caja.right;
+    if (caja.left + corrimiento < MARGEN) corrimiento = MARGEN - caja.left;
+    elemento.style.marginLeft = `${corrimiento}px`;
+  }, [cartel]);
 
   useEffect(() => {
     let actual = null;
@@ -33,8 +50,8 @@ export default function CartelesTitulo() {
       const abajo = caja.top < 44; // sin lugar arriba (por ejemplo, en la barra superior)
       setCartel({
         texto,
-        // Centrado sobre el elemento, pero sin salirse de la pantalla por los costados.
-        x: Math.min(Math.max(caja.left + caja.width / 2, 90), window.innerWidth - 90),
+        // Centrado sobre el elemento; si no entra, useLayoutEffect lo corre hacia adentro.
+        x: caja.left + caja.width / 2,
         y: abajo ? caja.bottom + SEPARACION : caja.top - SEPARACION,
         abajo,
       });
@@ -83,6 +100,7 @@ export default function CartelesTitulo() {
   if (!cartel) return null;
   return (
     <div
+      ref={cartelRef}
       className={`k-cartel ${cartel.abajo ? 'abajo' : ''}`}
       role="presentation" // el texto ya lo anuncia el aria-label o el contenido del elemento
       style={{ left: cartel.x, top: cartel.y }}

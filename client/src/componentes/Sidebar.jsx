@@ -71,20 +71,29 @@ export default function Sidebar({ contraido, alAlternar, movil = false, abierto 
     // inert: cerrado en el celular, el panel queda fuera de la pantalla y además no se puede llegar a
     // sus botones con el teclado ni con un lector de pantalla.
     <aside className={clases} aria-label="Menú principal" inert={movil && !abierto}>
-      {/* Con el menú abierto la flecha va al final de la fila; cerrado no hay lugar, y el logo
-          mismo pasa a ser el botón para abrirlo. */}
+      {/* En escritorio el logo es también el botón para contraer o expandir el menú: al pasar el
+          mouse la K se reemplaza por una flecha que indica hacia dónde se mueve. Con el menú
+          abierto, además, hay una flecha al final de la fila. */}
       <div
         className={`d-flex align-items-center gap-2 pt-3 pb-3 ${contraido ? 'justify-content-center' : 'px-3'}`}
         style={{ minWidth: 0 }}
       >
-        {contraido ? (
-          <button className="k-logo k-logo-boton" onClick={alAlternar} title="Expandir menú" aria-label="Expandir menú">
+        {!movil && (
+          <button
+            type="button"
+            className="k-logo k-logo-boton"
+            onClick={alAlternar}
+            title={contraido ? 'Expandir menú' : 'Contraer menú'}
+            aria-label={contraido ? 'Expandir menú' : 'Contraer menú'}
+            aria-expanded={!contraido}
+          >
             <LogoKora tamano={30} azulejo className="k-logo-letra" />
-            <i className="bi bi-chevron-right k-logo-flecha" />
+            <i className={`bi ${contraido ? 'bi-chevron-right' : 'bi-chevron-left'} k-logo-flecha`} aria-hidden="true" />
           </button>
-        ) : (
+        )}
+        {!contraido && (
           <>
-            <LogoKora tamano={30} azulejo className="k-logo" />
+            {movil && <LogoKora tamano={30} azulejo className="k-logo" />}
             <span className="flex-grow-1 text-truncate" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
               {nombreSitio}
             </span>

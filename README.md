@@ -372,6 +372,14 @@ npm run dev
 
 **Paso 7 — Entrar.** Abrir **http://localhost:5173** en el navegador y entrar con el email y la contraseña del administrador del paso 4.
 
+**Opcional — Datos de demostración.** Para mostrar el sitio con contenido, en una consola dentro de `server` (con el sitio ya instalado):
+
+```powershell
+npm run demo
+```
+
+Crea cuatro usuarios de demo (`lucia@kora.demo`, `martin@kora.demo`, `valentina@kora.demo` y `diego@kora.demo`, este último inactivo), todos con la contraseña `demo1234`, con clientes en los cuatro estados, conversaciones con mensajes, contenidos de texto, una imagen y un PDF compartidos entre ellos (la campana muestra número) y un contenido oculto para ver en Moderación. Al administrador solo le comparte dos contenidos. Se puede correr varias veces: borra los usuarios `@kora.demo` anteriores con todos sus datos y los vuelve a crear, sin tocar ninguna otra cuenta.
+
 ### 8.3 Resumen: qué corre en cada lugar
 
 | Dónde | Comando | Queda corriendo en |
@@ -451,6 +459,7 @@ No hace falta tocar nada más. La página busca la API en la misma IP desde la q
 Kora/
 ├── server/                      API REST (Node + Express)
 │   ├── scripts/instalar.js      instalador de consola (npm run instalar)
+│   ├── scripts/demo.js          datos de demostración (npm run demo)
 │   ├── src/
 │   │   ├── app.js / index.js    armado de Express y arranque del servidor
 │   │   ├── config/              lectura del .env

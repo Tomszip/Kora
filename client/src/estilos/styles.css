@@ -811,7 +811,14 @@ textarea.form-control {
 }
 .k-logo-boton .k-logo-flecha { display: none; font-size: 14px; line-height: 1; }
 .k-logo-boton:active { transform: scale(0.94); }
+/* Fuera del @media (hover: hover): algunas notebooks con pantalla táctil
+   dicen no tener mouse y la flecha nunca aparecía. :hover igual solo se
+   activa con un puntero. */
+.k-logo-boton:hover,
+.k-logo-boton:focus-visible { background: var(--railActive); color: var(--railActiveInk); }
+.k-logo-boton:hover .k-logo-letra,
 .k-logo-boton:focus-visible .k-logo-letra { display: none; }
+.k-logo-boton:hover .k-logo-flecha,
 .k-logo-boton:focus-visible .k-logo-flecha { display: block; }
 
 .k-nav-label {
@@ -873,9 +880,6 @@ textarea.form-control {
 
 @media (hover: hover) and (pointer: fine) {
   .k-rail-toggle:hover { background: var(--railHover); color: var(--railInk); }
-  .k-logo-boton:hover { background: var(--railActive); color: var(--railActiveInk); }
-  .k-logo-boton:hover .k-logo-letra { display: none; }
-  .k-logo-boton:hover .k-logo-flecha { display: block; }
   .k-nav-btn:not(.active):hover { background: var(--railHover); color: var(--railInk); }
   .k-nav-btn.danger:hover { color: var(--railInk); }
 }
@@ -1029,20 +1033,35 @@ textarea.form-control {
   .k-search-item:hover { background: var(--hover); }
 }
 
+/* La campana: botón cuadrado más grande que los demás íconos de la barra,
+   para que se note. Con avisos, el ícono pasa a relleno y toma el color de
+   acento. */
+.k-campana {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.k-campana .bi { font-size: 20px; line-height: 1; }
+.k-campana.con-avisos .bi { color: var(--accent); }
+
 /* Contador de contenidos compartidos sin leer, sobre la campana. */
 .k-badge-contador {
   position: absolute;
-  top: 1px;
-  right: 1px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
   border-radius: 99px;
   background: var(--accent);
   color: var(--onAccent);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 16px;
+  box-shadow: 0 0 0 2px var(--bg);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 19px;
   text-align: center;
 }
 

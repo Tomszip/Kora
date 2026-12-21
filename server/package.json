@@ -9,6 +9,7 @@
     "dev": "node --watch src/index.js",
     "instalar": "node scripts/instalar.js",
     "preparar-base": "node scripts/preparar-base.js",
+    "demo": "node scripts/demo.js",
     "test": "node --test --test-concurrency=1 \"pruebas/*.prueba.js\""
   },
   "engines": {

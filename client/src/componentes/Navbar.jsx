@@ -160,12 +160,14 @@ export default function Navbar({ alAbrirMenu = null }) {
 
       <div className="d-flex align-items-center gap-2 flex-shrink-0">
         <button
-          className="btn btn-light position-relative px-2"
+          className={`btn btn-light position-relative k-campana ${noLeidos > 0 ? 'con-avisos' : ''}`}
           onClick={() => navegar('/contenidos?vista=compartidos')}
-          title={noLeidos > 0 ? `${noLeidos} contenido(s) compartido(s) sin leer` : 'Sin contenidos nuevos'}
+          title={noLeidos > 0
+            ? `${noLeidos} ${noLeidos === 1 ? 'contenido compartido' : 'contenidos compartidos'} sin leer`
+            : 'Sin contenidos nuevos'}
           aria-label="Contenidos compartidos sin leer"
         >
-          <i className="bi bi-bell" />
+          <i className={`bi ${noLeidos > 0 ? 'bi-bell-fill' : 'bi-bell'}`} />
           {noLeidos > 0 && <span className="k-badge-contador">{noLeidos}</span>}
         </button>
       </div>
